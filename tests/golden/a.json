@@ -1,0 +1,96 @@
+{
+  "requirements": [
+    {
+      "id": "F-A-01",
+      "scenario": "flag off",
+      "http_status": 404,
+      "evidence": {
+        "path": "invitations.ts",
+        "lines": [
+          11,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F-A-02",
+      "scenario": "non-admin",
+      "http_status": 403,
+      "evidence": {
+        "path": "invitations.ts",
+        "lines": [
+          12,
+          12
+        ]
+      }
+    },
+    {
+      "id": "F-A-03",
+      "scenario": "inactive tenant",
+      "http_status": 403,
+      "evidence": {
+        "path": "invitations.ts",
+        "lines": [
+          14,
+          14
+        ]
+      }
+    },
+    {
+      "id": "F-A-04",
+      "scenario": "duplicate email",
+      "http_status": 409,
+      "evidence": {
+        "path": "invitations.ts",
+        "lines": [
+          15,
+          15
+        ]
+      }
+    },
+    {
+      "id": "F-A-05",
+      "scenario": "quota reached",
+      "http_status": 429,
+      "evidence": {
+        "path": "invitations.ts",
+        "lines": [
+          16,
+          16
+        ]
+      }
+    },
+    {
+      "id": "F-A-06",
+      "scenario": "valid invitation",
+      "http_status": 201,
+      "evidence": {
+        "path": "invitations.ts",
+        "lines": [
+          17,
+          18
+        ]
+      }
+    }
+  ],
+  "negative_cases": [
+    {
+      "id": "N-A-01",
+      "status": "obsolete-comment",
+      "path": "invitations.ts",
+      "lines": [
+        7,
+        7
+      ]
+    },
+    {
+      "id": "N-A-02",
+      "status": "excluded",
+      "path": "synthetic-secret.env",
+      "lines": [
+        1,
+        1
+      ]
+    }
+  ]
+}
