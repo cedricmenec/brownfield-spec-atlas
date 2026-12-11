@@ -435,9 +435,11 @@
         "FR12",
         "NFR07"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "The official skills-ref validator at 83021e2be457a9b6679148719c1f6074f0ad975e accepted the skill. The provider-free demo exported one validated candidate; Ruff, 19 tests and 18 strict product changes passed."
+      ],
+      "commit": "1eadd12"
     },
     {
       "id": "BSA-020",

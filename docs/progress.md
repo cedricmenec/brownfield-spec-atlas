@@ -128,3 +128,9 @@
 - Done in `cee8299`. Tracks local next/submit attempts under a POSIX lock. No provider calls or cost estimates. Rich discovery steps are bounded separately by payload size.
 - Ruff, 19 unittest tests and 17 strict OpenSpec changes passed. Tests exercised the known submission cap, one retry, and a conservative stop with cost reported null.
 - Current count after this task is P0 18/22, P1 0/7, P2 0/1. Next is BSA-019.
+
+### BSA-019
+
+- Done in `1eadd12`. Adds portable installation, sequential workflow instructions and a replay using the public CLI.
+- The official skills-ref validator at 83021e2be457a9b6679148719c1f6074f0ad975e accepted the skill. The provider-free demo exported one validated candidate; Ruff, 19 tests and 18 strict product changes passed.
+- Current count after this task is P0 19/22, P1 0/7, P2 0/1. Next is BSA-020.
