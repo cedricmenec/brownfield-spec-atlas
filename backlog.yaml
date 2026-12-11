@@ -388,9 +388,11 @@
         "NFR02",
         "NFR08"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 17 unittest tests and 16 strict OpenSpec changes passed. The adversarial test exercised a synthetic inline secret, oversized blob, symlink, traversal and an inert source instruction. The canary did not enter logs or artifacts."
+      ],
+      "commit": "080390b"
     },
     {
       "id": "BSA-018",

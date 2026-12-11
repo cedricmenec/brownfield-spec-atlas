@@ -116,3 +116,9 @@
 - Done in `4f58eb8`. Task results now bind to inventory and configuration. Commit uses first-writer-wins local file semantics. Existing runs made before this contract may need a fresh run directory.
 - Ruff, 16 unittest tests and 15 strict OpenSpec changes passed. An injected interruption left the task pending; after a valid submission it was skipped, and a modified input hash failed closed.
 - Current count after this task is P0 16/22, P1 0/7, P2 0/1. Next is BSA-017.
+
+### BSA-017
+
+- Done in `080390b`. Adds bsa excerpt with explicitly untrusted text and conservative secret screening, plus a bounded host payload contract.
+- Ruff, 17 unittest tests and 16 strict OpenSpec changes passed. The adversarial test exercised a synthetic inline secret, oversized blob, symlink, traversal and an inert source instruction. The canary did not enter logs or artifacts.
+- Current count after this task is P0 17/22, P1 0/7, P2 0/1. Next is BSA-018.
