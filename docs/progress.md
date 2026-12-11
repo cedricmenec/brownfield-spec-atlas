@@ -62,3 +62,9 @@
 - Done in `3fb2cbb`. Evidence references pin commit, blob, path and exact line bytes. Resolution respects scope and emits hashes without excerpts.
 - Ruff, 10 unittest tests and 6 strict OpenSpec changes passed. Changed worktree bytes did not affect resolution. Wrong commit, path, lines, blob/excerpt hash and ID were rejected.
 - Current count after this task is P0 7/22, P1 0/7, P2 0/1. Next is BSA-008, the first host-agent exchange.
+
+### BSA-008
+
+- Done in `b5ae92e`. The sequential host exchange returns one task per eligible file, accepts one bounded observation and verifies the stored bundle against the pinned source.
+- Ruff, 11 unittest tests and 7 strict OpenSpec changes passed. A simulated host produced a verifiable claim; an incomplete or duplicate result was refused without changing the source.
+- Current count after this task is P0 8/22, P1 0/7, P2 0/1. Next is BSA-009. The exchange is intentionally minimal; audit, richer results and recovery are later tasks.

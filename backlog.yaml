@@ -177,9 +177,11 @@
         "FR06",
         "FR12"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 11 unittest tests and 7 strict OpenSpec changes passed. Simulated next/submit/validate accepted one observed claim, rejected invalid/duplicate submission and left source intact."
+      ],
+      "commit": "b5ae92e"
     },
     {
       "id": "BSA-009",
