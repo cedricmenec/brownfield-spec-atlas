@@ -50,3 +50,9 @@
 - Done in `7376fad`. Installed `bsa init` pinned fixture A and created its local run config. Requires an ordinary local Git root; shared object stores and linked worktrees are unsupported.
 - Ruff, 8 unittest tests and 4 strict OpenSpec changes passed. Includes invalid ref, overlap/symlink rejection, idempotent init, config mismatch, and before/after source bytes including Git metadata.
 - Current count after this task is P0 5/22, P1 0/7, P2 0/1. Next is BSA-006, then BSA-007; both depend on this preflight.
+
+### BSA-006
+
+- Done in `1755abe`. `bsa inventory` writes metadata and scope status from the pinned revision without copying blobs to output. Eligible files are partial until semantic analysis.
+- Ruff, 9 unittest tests and 5 strict OpenSpec changes passed. A counted 1 eligible and 1 excluded before blob read; B counted 2 eligible, 0 excluded. Both CLI artifacts were verified. Untracked files were ignored.
+- Current count after this task is P0 6/22, P1 0/7, P2 0/1. Next is BSA-007.
