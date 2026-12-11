@@ -62,9 +62,11 @@
         "G6",
         "ADR04"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "docs/benchmarks/bsa-003-reuse.md: static init/analyze passed on both fixtures; full generation, B and C limitations recorded with tested fallback decision in ADR-004."
+      ],
+      "commit": "73cfc1d"
     },
     {
       "id": "BSA-004",

@@ -32,3 +32,9 @@
 - Done in `f3eba67`. Added synthetic TypeScript invitations, Python orders and a separate reservation holdout. Golden annotations live outside the input directories.
 - Ruff, 4 unittest tests and strict validation of 2 OpenSpec changes passed. Corpus assertions check 16 scenario IDs and evidence ranges, the obsolete comment, the contradictory test and the synthetic secret canary. The contradictory test is fixture data.
 - Current count after this task is P0 2/22, P1 0/7, P2 0/1. Next is BSA-003.
+
+### BSA-003
+
+- Done in `73cfc1d` under the acceptance clause permitting a documented fallback. The receiver check was actual pinned Spec-gen static analysis on A and B. Provider-based generation and the end-to-end DiUS and composition trials were unrun for the reasons in the [spike report](benchmarks/bsa-003-reuse.md).
+- [ADR-004](decisions/ADR-004-reuse.md) selects Git/text and the sequential host workflow. The procurement and full quality comparison remain outside this result.
+- Current count after this task is P0 3/22, P1 0/7, P2 0/1. Next is BSA-004.
