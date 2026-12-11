@@ -86,3 +86,9 @@
 - Done in `63fec18`. Adds bsa architecture and the first Agent Skill reference. The diagram depicts snapshot membership; deployment and integration remain explicitly unknown until supported.
 - Ruff, 13 unittest tests and 10 strict OpenSpec changes passed. Both reference architectures resolved every interface evidence ID, produced Mermaid component views and declared unknown deployment.
 - Current count after this task is P0 11/22, P1 0/7, P2 0/1. Next is BSA-012.
+
+### BSA-012
+
+- Done in `2d76e0c`. Adds bsa domain and a skill reference for capability, actor and glossary proposals. Semantic proposals come from the host agent.
+- Ruff, 13 unittest tests and 11 strict OpenSpec changes passed. The two host proposals aligned with the tenant invitation and order lifecycle fixture domains, resolved anchors and preserved hypothesis status.
+- Current count after this task is P0 12/22, P1 0/7, P2 0/1. Next is BSA-013.

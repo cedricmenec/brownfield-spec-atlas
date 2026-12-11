@@ -266,9 +266,11 @@
       "requirements": [
         "FR04"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 13 unittest tests and 11 strict OpenSpec changes passed. The two host proposals aligned with the tenant invitation and order lifecycle fixture domains, resolved anchors and preserved hypothesis status."
+      ],
+      "commit": "2d76e0c"
     },
     {
       "id": "BSA-013",
