@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from bsa.cli import initialize, main
 from bsa.inventory import inventory, read_text_blob
+from bsa.recon import recognize
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -39,6 +40,18 @@ class InventoryTests(unittest.TestCase):
                 self.assertEqual({unit["path"] for unit in ledger["units"]}, set(names))
                 if fixture == "a":
                     self.assertIn("potential-secret", {unit["reason"] for unit in ledger["units"]})
+                recon = recognize(source, manifest)
+                self.assertEqual(recon["status"], "partial")
+                self.assertEqual(recon["adapter"], "git-text")
+                language, symbol = (
+                    ("typescript", "postInvitation") if fixture == "a"
+                    else ("python", "place_order")
+                )
+                components = recon["components"]
+                self.assertEqual(len(components), expected[0])
+                self.assertTrue(all(item["language"] == language for item in components))
+                self.assertIn(symbol, {decl["name"] for item in components
+                                       for decl in item["declarations"]})
                 with patch("builtins.print"):
                     self.assertEqual(main(["inventory", "--run", str(out)]), 0)
                 self.assertEqual(json.loads((out / "inventory.json").read_text()), result)

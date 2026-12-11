@@ -9,6 +9,7 @@ from pathlib import Path
 from bsa.artifacts import ArtifactError, canonical_hash, stable_id, validate_bundle
 from bsa.inventory import inventory
 from bsa.output import write_json
+from bsa.recon import recognize
 from bsa.snapshot import SnapshotError, nonsymlink_path, read_run, snapshot
 from bsa.workflow import next_task, submit, validate_run
 
@@ -59,7 +60,7 @@ def main(argv=None):
     init.add_argument("--exclude", action="append", default=[])
     scan = subcommands.add_parser("inventory", help="inventory the pinned Git snapshot")
     scan.add_argument("--run", required=True)
-    for command in ("next", "submit", "validate"):
+    for command in ("next", "submit", "validate", "recon"):
         action = subcommands.add_parser(command)
         action.add_argument("--run", required=True)
         if command == "submit":
@@ -74,6 +75,10 @@ def main(argv=None):
             result, ledger = inventory(source, manifest["source_commit"], manifest["exclusions"])
             write_json(target / "inventory.json", result)
             write_json(target / "scope-ledger.json", ledger)
+        elif args.command == "recon":
+            target, source, manifest = read_run(args.run)
+            result = recognize(source, manifest)
+            write_json(target / "recon.json", result)
         elif args.command == "next":
             result = next_task(args.run)
         elif args.command == "submit":
