@@ -1,0 +1,45 @@
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from bsa.cli import initialize, main
+from bsa.inventory import inventory, read_text_blob
+
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+class InventoryTests(unittest.TestCase):
+    def test_exact_snapshot_counts_exclusions_and_content_reads(self):
+        for fixture, names, expected in (
+            ("a", ["invitations.ts", "synthetic-secret.env"], (1, 1)),
+            ("b", ["orders.py", "contradictory_contract.py"], (2, 0)),
+        ):
+            with self.subTest(fixture=fixture), tempfile.TemporaryDirectory() as folder:
+                root = Path(folder)
+                source = root / "source"
+                source.mkdir()
+                for name in names:
+                    (source / name).write_bytes((FIXTURES / fixture / name).read_bytes())
+                subprocess.run(["git", "init", "-q", source], check=True)
+                subprocess.run(["git", "-C", source, "add", "."], check=True)
+                subprocess.run([
+                    "git", "-C", source, "-c", "user.name=BSA", "-c",
+                    "user.email=bsa@example.invalid", "commit", "-qm", "Synthetic source",
+                ], check=True)
+                out = root / "run"
+                manifest = initialize(source, "HEAD", out, [])
+                (source / "untracked.py").write_text("ignored = True\n")
+                with patch("bsa.inventory.read_text_blob", wraps=read_text_blob) as read:
+                    result, ledger = inventory(source, manifest["source_commit"], [])
+                self.assertEqual((result["eligible"], result["excluded"]), expected)
+                self.assertEqual(read.call_count, expected[0])
+                self.assertEqual({unit["path"] for unit in ledger["units"]}, set(names))
+                if fixture == "a":
+                    self.assertIn("potential-secret", {unit["reason"] for unit in ledger["units"]})
+                with patch("builtins.print"):
+                    self.assertEqual(main(["inventory", "--run", str(out)]), 0)
+                self.assertEqual(json.loads((out / "inventory.json").read_text()), result)
+                self.assertEqual(json.loads((out / "scope-ledger.json").read_text()), ledger)

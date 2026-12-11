@@ -1,8 +1,11 @@
 """Read-only, local Git snapshot operations."""
 
+import json
 import os
 import subprocess
 from pathlib import Path
+
+from bsa.artifacts import canonical_hash, validate_bundle
 
 
 class SnapshotError(ValueError):
@@ -48,3 +51,27 @@ def snapshot(root, ref):
         raise SnapshotError("Git repository root mismatch")
     commit = git_read(root, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}")
     return root, commit.decode("ascii").strip()
+
+
+def read_run(run_path):
+    target = nonsymlink_path(run_path)
+    config_path = nonsymlink_path(target / "run.json")
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    if not isinstance(config, dict) or set(config) != {"source", "manifest"}:
+        raise SnapshotError("Invalid run configuration")
+    manifest = config["manifest"]
+    validate_bundle({
+        "manifest": manifest, "evidence": [], "claims": [], "requirements": [], "tasks": [],
+    })
+    if not isinstance(config["source"], str):
+        raise SnapshotError("Invalid run source")
+    source, commit = snapshot(config["source"], manifest["source_commit"])
+    if commit != manifest["source_commit"]:
+        raise SnapshotError("Run commit mismatch")
+    if target.is_relative_to(source) or source.is_relative_to(target):
+        raise SnapshotError("Source and run directories must be disjoint")
+    if canonical_hash({
+        "source": str(source), "exclusions": manifest["exclusions"],
+    }) != manifest["config_hash"]:
+        raise SnapshotError("Run configuration hash mismatch")
+    return target, source, manifest

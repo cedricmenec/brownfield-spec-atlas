@@ -6,7 +6,9 @@ import sys
 from importlib.metadata import version
 
 from bsa.artifacts import ArtifactError, canonical_hash, stable_id, validate_bundle
-from bsa.snapshot import SnapshotError, nonsymlink_path, snapshot
+from bsa.inventory import inventory
+from bsa.output import write_json
+from bsa.snapshot import SnapshotError, nonsymlink_path, read_run, snapshot
 
 
 def initialize(repo, ref, out, exclusions):
@@ -53,9 +55,18 @@ def main(argv=None):
     init.add_argument("--ref", default="HEAD")
     init.add_argument("--out", required=True)
     init.add_argument("--exclude", action="append", default=[])
+    scan = subcommands.add_parser("inventory", help="inventory the pinned Git snapshot")
+    scan.add_argument("--run", required=True)
     args = parser.parse_args(argv)
     try:
-        print(json.dumps(initialize(args.repo, args.ref, args.out, args.exclude)))
+        if args.command == "init":
+            result = initialize(args.repo, args.ref, args.out, args.exclude)
+        else:
+            target, source, manifest = read_run(args.run)
+            result, ledger = inventory(source, manifest["source_commit"], manifest["exclusions"])
+            write_json(target / "inventory.json", result)
+            write_json(target / "scope-ledger.json", ledger)
+        print(json.dumps(result))
     except (ArtifactError, SnapshotError, OSError, json.JSONDecodeError) as error:
         print(f"bsa: {error}", file=sys.stderr)
         return 2
