@@ -223,9 +223,11 @@
         "FR02",
         "FR03"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 13 unittest tests and 9 strict OpenSpec changes passed. Both fixtures emitted the expected language, declaration and explicit partial Git/text coverage."
+      ],
+      "commit": "2cc5e16"
     },
     {
       "id": "BSA-011",

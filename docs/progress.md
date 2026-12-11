@@ -74,3 +74,9 @@
 - Done in `3382765`. The renderer emits OpenSpec Markdown grouped by capability. The separate publisher will enforce audit and evidence gates.
 - Ruff, 13 unittest tests and 8 strict product changes passed. The pinned OpenSpec 2.4.0 CLI passed a generated candidate in a fresh temporary tree. Inferred, unknown and contradicted claims were excluded.
 - Current count after this task is P0 9/22, P1 0/7, P2 0/1. Next is BSA-010.
+
+### BSA-010
+
+- Done in `2cc5e16`. Uses Python AST and TypeScript text hints on eligible Git blobs; upstream is disabled by ADR-004.
+- Ruff, 13 unittest tests and 9 strict OpenSpec changes passed. Both fixtures emitted the expected language, declaration and explicit partial Git/text coverage.
+- Current count after this task is P0 10/22, P1 0/7, P2 0/1. Next is BSA-011.
