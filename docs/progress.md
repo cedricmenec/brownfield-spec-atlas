@@ -110,3 +110,9 @@
 - Done in `ffe3947`. Adds bsa export with staged publication and a partial-run report.
 - Ruff, 15 unittest tests and 14 strict OpenSpec changes passed. The CLI integration generated a candidate accepted by OpenSpec 2.4.0, resolved its evidence index link, refused overwrite and preserved source.
 - Current count after this task is P0 15/22, P1 0/7, P2 0/1. Next is BSA-016.
+
+### BSA-016
+
+- Done in `4f58eb8`. Task results now bind to inventory and configuration. Commit uses first-writer-wins local file semantics. Existing runs made before this contract may need a fresh run directory.
+- Ruff, 16 unittest tests and 15 strict OpenSpec changes passed. An injected interruption left the task pending; after a valid submission it was skipped, and a modified input hash failed closed.
+- Current count after this task is P0 16/22, P1 0/7, P2 0/1. Next is BSA-017.

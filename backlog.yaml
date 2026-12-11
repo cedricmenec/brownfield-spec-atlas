@@ -364,9 +364,11 @@
         "NFR04",
         "NFR05"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 16 unittest tests and 15 strict OpenSpec changes passed. An injected interruption left the task pending; after a valid submission it was skipped, and a modified input hash failed closed."
+      ],
+      "commit": "4f58eb8"
     },
     {
       "id": "BSA-017",
