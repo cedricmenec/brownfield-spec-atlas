@@ -5,6 +5,7 @@ import os
 from pathlib import PurePosixPath
 
 from bsa.artifacts import stable_id
+from bsa.security import has_sensitive_text
 from bsa.snapshot import git_read
 
 MAX_FILE_BYTES = 256 * 1024
@@ -27,6 +28,8 @@ def tree_entries(root, commit):
 
 
 def exclusion(entry, patterns):
+    if has_sensitive_text(entry["path"]):
+        return "sensitive-path"
     path = PurePosixPath(entry["path"])
     name = path.name.lower()
     if entry["kind"] != "blob" or entry["mode"] not in {"100644", "100755"}:
@@ -54,9 +57,12 @@ def read_text_blob(root, entry):
     if b"\x00" in raw:
         return None, "binary"
     try:
-        return raw.decode("utf-8"), None
+        text = raw.decode("utf-8")
     except UnicodeDecodeError:
         return None, "non-utf8"
+    if has_sensitive_text(text):
+        return None, "potential-secret"
+    return text, None
 
 
 def surface(path):
@@ -85,6 +91,9 @@ def inventory(root, commit, patterns):
         if reason is None:
             _, reason = read_text_blob(root, entry)
         path = entry["path"]
+        if reason == "sensitive-path":
+            path = f"[redacted-{stable_id('path', path)}]"
+            entry = entry | {"path": path}
         units.append({
             "id": stable_id("scope", path),
             "path": path,

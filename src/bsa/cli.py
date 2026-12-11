@@ -10,11 +10,13 @@ from bsa.architecture import architecture
 from bsa.artifacts import ArtifactError, canonical_hash, stable_id, validate_bundle
 from bsa.audit import audit_requirements
 from bsa.domain import build_domain_map
+from bsa.evidence import EvidenceResolver
 from bsa.extraction import extract_requirements
 from bsa.inventory import inventory
 from bsa.output import write_json
 from bsa.publish import ValidatorUnavailable, publish
 from bsa.recon import recognize
+from bsa.security import read_host_payload
 from bsa.snapshot import SnapshotError, nonsymlink_path, read_run, snapshot
 from bsa.workflow import next_task, submit, validate_run
 
@@ -66,7 +68,7 @@ def main(argv=None):
     scan = subcommands.add_parser("inventory", help="inventory the pinned Git snapshot")
     scan.add_argument("--run", required=True)
     for command in (
-        "next", "submit", "validate", "recon", "architecture", "domain", "extract", "audit", "export",
+        "next", "submit", "validate", "recon", "architecture", "domain", "extract", "audit", "export", "excerpt",
     ):
         action = subcommands.add_parser(command)
         action.add_argument("--run", required=True)
@@ -76,6 +78,10 @@ def main(argv=None):
             action.add_argument("--file", type=Path, required=True)
         if command == "export":
             action.add_argument("--openspec", default="openspec")
+        if command == "excerpt":
+            action.add_argument("--path", required=True)
+            action.add_argument("--start", type=int, required=True)
+            action.add_argument("--end", type=int, required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "init":
@@ -91,25 +97,29 @@ def main(argv=None):
             write_json(target / "architecture.json", result)
         elif args.command == "domain":
             target, source, manifest = read_run(args.run)
-            proposals = json.loads(args.file.read_text(encoding="utf-8"))
+            proposals = read_host_payload(args.file)
             result = build_domain_map(source, manifest, proposals)
             write_json(target / "domain-map.json", result)
         elif args.command == "extract":
             target, source, manifest = read_run(args.run)
             domain_path = nonsymlink_path(target / "domain-map.json")
             domain = json.loads(domain_path.read_text(encoding="utf-8"))
-            observations = json.loads(args.file.read_text(encoding="utf-8"))
+            observations = read_host_payload(args.file)
             result = extract_requirements(source, manifest, domain, observations)
             write_json(target / "extraction.json", result)
         elif args.command == "audit":
             target, source, manifest = read_run(args.run)
             extracted_path = nonsymlink_path(target / "extraction.json")
             extracted = json.loads(extracted_path.read_text(encoding="utf-8"))
-            decisions = json.loads(args.file.read_text(encoding="utf-8"))
+            decisions = read_host_payload(args.file)
             result = audit_requirements(source, manifest, extracted, decisions)
             write_json(target / "audit.json", result)
         elif args.command == "export":
             result = publish(args.run, args.openspec)
+        elif args.command == "excerpt":
+            _, source, manifest = read_run(args.run)
+            resolver = EvidenceResolver(source, manifest["source_commit"], manifest["exclusions"])
+            result = resolver.excerpt(args.path, args.start, args.end)
         elif args.command == "recon":
             target, source, manifest = read_run(args.run)
             result = recognize(source, manifest)
@@ -117,7 +127,7 @@ def main(argv=None):
         elif args.command == "next":
             result = next_task(args.run)
         elif args.command == "submit":
-            result = submit(args.run, args.task, json.loads(args.file.read_text(encoding="utf-8")))
+            result = submit(args.run, args.task, read_host_payload(args.file))
         else:
             result = validate_run(args.run)
         print(json.dumps(result))

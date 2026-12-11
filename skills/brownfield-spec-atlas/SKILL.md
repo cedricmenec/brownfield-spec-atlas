@@ -14,3 +14,5 @@ For domain discovery, read [Capability mapping](references/domain.md). Keep the 
 For behavior extraction, read [Requirements extraction](references/extraction.md). Keep every requirement pending until independently audited.
 
 Review requirements in a separate pass using the [Evidence audit](references/audit.md). Resolve conflicting evidence as open questions.
+
+Read [Source and output policy](references/security.md) before requesting source excerpts or preparing host results.

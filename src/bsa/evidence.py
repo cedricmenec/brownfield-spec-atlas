@@ -15,7 +15,19 @@ class EvidenceResolver:
         self.entries = {entry["path"]: entry for entry in tree_entries(source, commit)}
 
     def reference(self, path, start, end, kind, symbol=None):
-        """Create a reference without exposing the source excerpt."""
+        reference, _ = self._resolve(path, start, end, kind, symbol)
+        return reference
+
+    def excerpt(self, path, start, end):
+        """Return a bounded, screened slice explicitly marked as untrusted."""
+        if type(start) is not int or type(end) is not int or end - start >= 120:
+            raise ArtifactError("Excerpt line limit exceeded")
+        evidence, excerpt = self._resolve(path, start, end, "implementation", None)
+        if len(excerpt.encode("utf-8")) > 16 * 1024:
+            raise ArtifactError("Excerpt byte limit exceeded")
+        return {"trust": "untrusted-source-data", "evidence": evidence, "text": excerpt}
+
+    def _resolve(self, path, start, end, kind, symbol):
         canonical = PurePosixPath(path)
         if canonical.is_absolute() or ".." in canonical.parts or canonical.as_posix() != path:
             raise ArtifactError("Invalid evidence path")
@@ -43,7 +55,7 @@ class EvidenceResolver:
         }
         if symbol is not None:
             evidence["symbol"] = symbol
-        return evidence
+        return evidence, excerpt
 
     def verify(self, evidence):
         if evidence["commit"] != self.commit:

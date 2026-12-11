@@ -12,6 +12,7 @@ from bsa.audit import audit_requirements
 from bsa.evidence import EvidenceResolver
 from bsa.output import write_json
 from bsa.render import inline, render_candidates
+from bsa.security import require_screened
 from bsa.snapshot import nonsymlink_path, read_run
 
 
@@ -71,6 +72,8 @@ def publish(run, openspec):
     inventory = _load(target, "inventory.json")
     ledger = _load(target, "scope-ledger.json")
     metadata = [architecture, domain, inventory, ledger]
+    for item in [*metadata, saved_audit, extracted]:
+        require_screened(item)
     if any(item["source_commit"] != manifest["source_commit"] for item in metadata):
         raise ArtifactError("Publication artifacts identify different snapshots")
     evidence = {}
