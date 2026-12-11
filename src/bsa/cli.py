@@ -8,6 +8,7 @@ from pathlib import Path
 
 from bsa.architecture import architecture
 from bsa.artifacts import ArtifactError, canonical_hash, stable_id, validate_bundle
+from bsa.domain import build_domain_map
 from bsa.inventory import inventory
 from bsa.output import write_json
 from bsa.recon import recognize
@@ -61,11 +62,12 @@ def main(argv=None):
     init.add_argument("--exclude", action="append", default=[])
     scan = subcommands.add_parser("inventory", help="inventory the pinned Git snapshot")
     scan.add_argument("--run", required=True)
-    for command in ("next", "submit", "validate", "recon", "architecture"):
+    for command in ("next", "submit", "validate", "recon", "architecture", "domain"):
         action = subcommands.add_parser(command)
         action.add_argument("--run", required=True)
         if command == "submit":
             action.add_argument("--task", required=True)
+        if command in {"submit", "domain"}:
             action.add_argument("--file", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
@@ -80,6 +82,11 @@ def main(argv=None):
             target, source, manifest = read_run(args.run)
             result = architecture(source, manifest)
             write_json(target / "architecture.json", result)
+        elif args.command == "domain":
+            target, source, manifest = read_run(args.run)
+            proposals = json.loads(args.file.read_text(encoding="utf-8"))
+            result = build_domain_map(source, manifest, proposals)
+            write_json(target / "domain-map.json", result)
         elif args.command == "recon":
             target, source, manifest = read_run(args.run)
             result = recognize(source, manifest)

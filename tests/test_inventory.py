@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from bsa.architecture import architecture
 from bsa.cli import initialize, main
+from bsa.domain import build_domain_map
 from bsa.evidence import EvidenceResolver
 from bsa.inventory import inventory, read_text_blob
 from bsa.recon import recognize
@@ -62,6 +63,21 @@ class InventoryTests(unittest.TestCase):
                 references = {item["id"]: item for item in views["evidence"]}
                 for item in views["views"]["interfaces"]["declarations"]:
                     resolver.verify(references[item["evidence_id"]])
+                capability, actor, term, anchor = (
+                    ("Tenant invitations", "Administrator", "Invitation", 12) if fixture == "a"
+                    else ("Order lifecycle", "Order owner", "Order", 11)
+                )
+                domain = build_domain_map(source, manifest, [{
+                    "name": capability, "actors": [actor], "responsibility": capability,
+                    "glossary": {term: f"A record managed by {capability}"},
+                    "dependencies": [],
+                    "anchor": {"path": names[0], "start_line": anchor, "end_line": anchor},
+                }])
+                proposed = domain["capabilities"][0]
+                self.assertEqual(proposed["name"], capability)
+                self.assertEqual(proposed["actors"], [actor])
+                self.assertEqual(proposed["boundary_status"], "hypothesis")
+                resolver.verify(domain["evidence"][0])
                 with patch("builtins.print"):
                     self.assertEqual(main(["inventory", "--run", str(out)]), 0)
                 self.assertEqual(json.loads((out / "inventory.json").read_text()), result)
