@@ -8,6 +8,7 @@ from pathlib import Path
 
 from bsa.architecture import architecture
 from bsa.artifacts import ArtifactError, canonical_hash, stable_id, validate_bundle
+from bsa.audit import audit_requirements
 from bsa.domain import build_domain_map
 from bsa.extraction import extract_requirements
 from bsa.inventory import inventory
@@ -63,12 +64,14 @@ def main(argv=None):
     init.add_argument("--exclude", action="append", default=[])
     scan = subcommands.add_parser("inventory", help="inventory the pinned Git snapshot")
     scan.add_argument("--run", required=True)
-    for command in ("next", "submit", "validate", "recon", "architecture", "domain", "extract"):
+    for command in (
+        "next", "submit", "validate", "recon", "architecture", "domain", "extract", "audit",
+    ):
         action = subcommands.add_parser(command)
         action.add_argument("--run", required=True)
         if command == "submit":
             action.add_argument("--task", required=True)
-        if command in {"submit", "domain", "extract"}:
+        if command in {"submit", "domain", "extract", "audit"}:
             action.add_argument("--file", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
@@ -95,6 +98,13 @@ def main(argv=None):
             observations = json.loads(args.file.read_text(encoding="utf-8"))
             result = extract_requirements(source, manifest, domain, observations)
             write_json(target / "extraction.json", result)
+        elif args.command == "audit":
+            target, source, manifest = read_run(args.run)
+            extracted_path = nonsymlink_path(target / "extraction.json")
+            extracted = json.loads(extracted_path.read_text(encoding="utf-8"))
+            decisions = json.loads(args.file.read_text(encoding="utf-8"))
+            result = audit_requirements(source, manifest, extracted, decisions)
+            write_json(target / "audit.json", result)
         elif args.command == "recon":
             target, source, manifest = read_run(args.run)
             result = recognize(source, manifest)

@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from bsa.artifacts import ArtifactError
+from bsa.audit import audit_requirements
 from bsa.cli import initialize
 from bsa.extraction import extract_requirements
 
@@ -39,8 +40,11 @@ class ExtractionTests(unittest.TestCase):
                 source = Path(folder) / "source"
                 source.mkdir()
                 (source / filename).write_bytes((ROOT / "fixtures" / fixture / filename).read_bytes())
+                if fixture == "b":
+                    contrary = "contradictory_contract.py"
+                    (source / contrary).write_bytes((ROOT / "fixtures" / fixture / contrary).read_bytes())
                 subprocess.run(["git", "init", "-q", source], check=True)
-                subprocess.run(["git", "-C", source, "add", filename], check=True)
+                subprocess.run(["git", "-C", source, "add", "."], check=True)
                 subprocess.run(["git", "-C", source, "-c", "user.name=BSA", "-c",
                                 "user.email=bsa@example.invalid", "commit", "-qm", "Synthetic"],
                                check=True)
@@ -72,3 +76,39 @@ class ExtractionTests(unittest.TestCase):
                 self.assertEqual(actual, expected)
                 with self.assertRaises(ArtifactError):
                     extract_requirements(source, manifest, domain, responses + responses[:1])
+
+                trial = responses[0]
+                if fixture == "a":
+                    span = trial["scenarios"][0]["anchor"]
+                    span.update(start_line=7, end_line=7)
+                    counterexamples = []
+                    outcome = "supported"
+                else:
+                    trial = {
+                        **responses[4],
+                        "scenarios": [{
+                            **responses[4]["scenarios"][0],
+                            "given": ["Previously cancelled order"],
+                            "then": ["return 409"],
+                            "anchor": {"path": filename, "start_line": 13, "end_line": 14},
+                        }],
+                    }
+                    counterexamples = [{"path": contrary, "start_line": 6, "end_line": 8}]
+                    outcome = "contradicted"
+                bundle = extract_requirements(source, manifest, domain, [trial])
+                req = bundle["requirements"][0]
+                decisions = [{
+                    "requirement_id": req["id"], "outcome": outcome,
+                    "reason": "Independent fixture review", "counterexamples": counterexamples,
+                }]
+                self.assertEqual(
+                    audit_requirements(source, manifest, bundle, [])["questions"][0]["status"],
+                    "question",
+                )
+                audited = audit_requirements(source, manifest, bundle, decisions)
+                self.assertEqual(audited["bundle"]["requirements"][0]["export_status"], "excluded")
+                if fixture == "b":
+                    self.assertEqual(audited["bundle"]["claims"][0]["status"], "contradicted")
+                bundle["evidence"][0]["excerpt_hash"] = "0" * 64
+                with self.assertRaises(ArtifactError):
+                    audit_requirements(source, manifest, bundle, decisions)
