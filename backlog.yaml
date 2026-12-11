@@ -107,9 +107,11 @@
         "FR01",
         "NFR01"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "bsa init on synthetic A succeeded; 8 tests, Ruff and 4 strict OpenSpec changes passed. Tests reject invalid ref, overlap and symlink; entire source file tree unchanged."
+      ],
+      "commit": "7376fad"
     },
     {
       "id": "BSA-006",
