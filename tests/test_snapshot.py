@@ -7,6 +7,7 @@ from bsa.artifacts import ArtifactError
 from bsa.cli import initialize
 from bsa.evidence import EvidenceResolver
 from bsa.snapshot import SnapshotError
+from bsa.workflow import next_task, submit, validate_run
 
 
 class SnapshotTests(unittest.TestCase):
@@ -71,3 +72,19 @@ class SnapshotTests(unittest.TestCase):
         excluded = EvidenceResolver(self.source, manifest["source_commit"], ["*.py"])
         with self.assertRaises(ArtifactError):
             excluded.verify(evidence)
+
+    def test_simulated_host_exchange(self):
+        initialize(self.source, "HEAD", self.out, [])
+        before = (self.source / "file.py").read_bytes()
+        task = next_task(self.out)["task"]
+        with self.assertRaises(ArtifactError):
+            submit(self.out, task["id"], {"statement": "Invalid"})
+        self.assertEqual(next_task(self.out)["task"], task)
+        payload = {"statement": "The answer is 42", "start_line": 1, "end_line": 1}
+        bundle = submit(self.out, task["id"], payload)
+        self.assertEqual(bundle["claims"][0]["status"], "observed")
+        self.assertEqual(validate_run(self.out), {"validated": 1, "pending": 0})
+        self.assertIsNone(next_task(self.out)["task"])
+        with self.assertRaises(ArtifactError):
+            submit(self.out, task["id"], payload)
+        self.assertEqual((self.source / "file.py").read_bytes(), before)

@@ -4,11 +4,13 @@ import argparse
 import json
 import sys
 from importlib.metadata import version
+from pathlib import Path
 
 from bsa.artifacts import ArtifactError, canonical_hash, stable_id, validate_bundle
 from bsa.inventory import inventory
 from bsa.output import write_json
 from bsa.snapshot import SnapshotError, nonsymlink_path, read_run, snapshot
+from bsa.workflow import next_task, submit, validate_run
 
 
 def initialize(repo, ref, out, exclusions):
@@ -57,17 +59,32 @@ def main(argv=None):
     init.add_argument("--exclude", action="append", default=[])
     scan = subcommands.add_parser("inventory", help="inventory the pinned Git snapshot")
     scan.add_argument("--run", required=True)
+    for command in ("next", "submit", "validate"):
+        action = subcommands.add_parser(command)
+        action.add_argument("--run", required=True)
+        if command == "submit":
+            action.add_argument("--task", required=True)
+            action.add_argument("--file", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "init":
             result = initialize(args.repo, args.ref, args.out, args.exclude)
-        else:
+        elif args.command == "inventory":
             target, source, manifest = read_run(args.run)
             result, ledger = inventory(source, manifest["source_commit"], manifest["exclusions"])
             write_json(target / "inventory.json", result)
             write_json(target / "scope-ledger.json", ledger)
+        elif args.command == "next":
+            result = next_task(args.run)
+        elif args.command == "submit":
+            result = submit(args.run, args.task, json.loads(args.file.read_text(encoding="utf-8")))
+        else:
+            result = validate_run(args.run)
         print(json.dumps(result))
-    except (ArtifactError, SnapshotError, OSError, json.JSONDecodeError) as error:
+    except ArtifactError as error:
+        print(f"bsa: {error}", file=sys.stderr)
+        return 3
+    except (SnapshotError, OSError, json.JSONDecodeError) as error:
         print(f"bsa: {error}", file=sys.stderr)
         return 2
     return 0
