@@ -10,3 +10,5 @@ Use a local repository with explicit authorization and a dedicated run directory
 For architecture reconnaissance, read [Architecture reconnaissance](references/architecture.md). Record observed declarations and unresolved concerns before proposing architecture.
 
 For domain discovery, read [Capability mapping](references/domain.md). Keep the source observations and the proposed business boundaries distinct.
+
+For behavior extraction, read [Requirements extraction](references/extraction.md). Keep every requirement pending until independently audited.
