@@ -98,3 +98,9 @@
 - Done in `941a6de`. Adds bsa extract and keeps all requirements pending independent audit.
 - Ruff, 14 unittest tests and 12 strict OpenSpec changes passed. Prepared fixture inputs preserved all 12 A/B golden scenario anchors and outcomes, including critical errors and alternate paths. This contract check does not measure miner quality.
 - Current count after this task is P0 13/22, P1 0/7, P2 0/1. Next is BSA-014.
+
+### BSA-014
+
+- Done in `b3ad71d`. Adds bsa audit. An independent host decision is required and all evidence is re-resolved.
+- Ruff, 14 unittest tests and 13 strict OpenSpec changes passed. Tests excluded an obsolete comment and a contradictory static test, preserved the counterexample, and rejected an altered excerpt hash.
+- Current count after this task is P0 14/22, P1 0/7, P2 0/1. Next is BSA-015.

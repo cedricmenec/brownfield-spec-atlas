@@ -313,9 +313,11 @@
         "FR07",
         "FR08"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 14 unittest tests and 13 strict OpenSpec changes passed. Tests excluded an obsolete comment and a contradictory static test, preserved the counterexample, and rejected an altered excerpt hash."
+      ],
+      "commit": "b3ad71d"
     },
     {
       "id": "BSA-015",
