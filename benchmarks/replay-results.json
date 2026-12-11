@@ -1,0 +1,263 @@
+[
+  {
+    "fixture": "a",
+    "source_commit": "0cc9845463b719c0e9c7241fe145d55b2c6c9acc",
+    "time_ms": 454.6,
+    "gold": 6,
+    "replay": {
+      "emitted": 6,
+      "correct": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "evidence_resolved": 6,
+      "documents": 1
+    },
+    "baseline_lexical": {
+      "emitted": 6,
+      "matches": 6,
+      "precision_proxy": 1.0,
+      "recall_proxy": 1.0
+    },
+    "coverage": {
+      "tracked": 2,
+      "eligible": 1,
+      "with_status": 2,
+      "semantic_complete": 0
+    },
+    "source_intact": true,
+    "provider_calls": 0,
+    "host_cost_micros": null
+  },
+  {
+    "fixture": "b",
+    "source_commit": "3978457c2812dc11f7a66be07e2c09518bbafa0a",
+    "time_ms": 380.4,
+    "gold": 6,
+    "replay": {
+      "emitted": 6,
+      "correct": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "evidence_resolved": 6,
+      "documents": 1
+    },
+    "baseline_lexical": {
+      "emitted": 8,
+      "matches": 6,
+      "precision_proxy": 0.75,
+      "recall_proxy": 1.0
+    },
+    "coverage": {
+      "tracked": 2,
+      "eligible": 2,
+      "with_status": 2,
+      "semantic_complete": 0
+    },
+    "source_intact": true,
+    "provider_calls": 0,
+    "host_cost_micros": null
+  },
+  {
+    "fixture": "holdout",
+    "source_commit": "b8080bcc03e4bc48b48084113ca02e463ea131ec",
+    "time_ms": 316.0,
+    "gold": 4,
+    "replay": {
+      "emitted": 4,
+      "correct": 4,
+      "precision": 1.0,
+      "recall": 1.0,
+      "evidence_resolved": 4,
+      "documents": 1
+    },
+    "baseline_lexical": {
+      "emitted": 4,
+      "matches": 4,
+      "precision_proxy": 1.0,
+      "recall_proxy": 1.0
+    },
+    "coverage": {
+      "tracked": 1,
+      "eligible": 1,
+      "with_status": 1,
+      "semantic_complete": 0
+    },
+    "source_intact": true,
+    "provider_calls": 0,
+    "host_cost_micros": null
+  },
+  {
+    "fixture": "a",
+    "source_commit": "4c3ea20a1afba996f32d0267c0b652dca059aa5d",
+    "time_ms": 382.0,
+    "gold": 6,
+    "replay": {
+      "emitted": 6,
+      "correct": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "evidence_resolved": 6,
+      "documents": 1
+    },
+    "baseline_lexical": {
+      "emitted": 6,
+      "matches": 6,
+      "precision_proxy": 1.0,
+      "recall_proxy": 1.0
+    },
+    "coverage": {
+      "tracked": 2,
+      "eligible": 1,
+      "with_status": 2,
+      "semantic_complete": 0
+    },
+    "source_intact": true,
+    "provider_calls": 0,
+    "host_cost_micros": null
+  },
+  {
+    "fixture": "b",
+    "source_commit": "bc49129f05c8a3b666caac96d1d4b5b567637f87",
+    "time_ms": 351.3,
+    "gold": 6,
+    "replay": {
+      "emitted": 6,
+      "correct": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "evidence_resolved": 6,
+      "documents": 1
+    },
+    "baseline_lexical": {
+      "emitted": 8,
+      "matches": 6,
+      "precision_proxy": 0.75,
+      "recall_proxy": 1.0
+    },
+    "coverage": {
+      "tracked": 2,
+      "eligible": 2,
+      "with_status": 2,
+      "semantic_complete": 0
+    },
+    "source_intact": true,
+    "provider_calls": 0,
+    "host_cost_micros": null
+  },
+  {
+    "fixture": "holdout",
+    "source_commit": "98a3e740fab223c7b7c8ea6eea2331fdf59d8d81",
+    "time_ms": 341.6,
+    "gold": 4,
+    "replay": {
+      "emitted": 4,
+      "correct": 4,
+      "precision": 1.0,
+      "recall": 1.0,
+      "evidence_resolved": 4,
+      "documents": 1
+    },
+    "baseline_lexical": {
+      "emitted": 4,
+      "matches": 4,
+      "precision_proxy": 1.0,
+      "recall_proxy": 1.0
+    },
+    "coverage": {
+      "tracked": 1,
+      "eligible": 1,
+      "with_status": 1,
+      "semantic_complete": 0
+    },
+    "source_intact": true,
+    "provider_calls": 0,
+    "host_cost_micros": null
+  },
+  {
+    "fixture": "a",
+    "source_commit": "073579a8c222ed0dab7acbf86de2897842c1f820",
+    "time_ms": 350.2,
+    "gold": 6,
+    "replay": {
+      "emitted": 6,
+      "correct": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "evidence_resolved": 6,
+      "documents": 1
+    },
+    "baseline_lexical": {
+      "emitted": 6,
+      "matches": 6,
+      "precision_proxy": 1.0,
+      "recall_proxy": 1.0
+    },
+    "coverage": {
+      "tracked": 2,
+      "eligible": 1,
+      "with_status": 2,
+      "semantic_complete": 0
+    },
+    "source_intact": true,
+    "provider_calls": 0,
+    "host_cost_micros": null
+  },
+  {
+    "fixture": "b",
+    "source_commit": "a748549d50bb98e7bb0bebaf4a9ab87477250a8f",
+    "time_ms": 351.3,
+    "gold": 6,
+    "replay": {
+      "emitted": 6,
+      "correct": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "evidence_resolved": 6,
+      "documents": 1
+    },
+    "baseline_lexical": {
+      "emitted": 8,
+      "matches": 6,
+      "precision_proxy": 0.75,
+      "recall_proxy": 1.0
+    },
+    "coverage": {
+      "tracked": 2,
+      "eligible": 2,
+      "with_status": 2,
+      "semantic_complete": 0
+    },
+    "source_intact": true,
+    "provider_calls": 0,
+    "host_cost_micros": null
+  },
+  {
+    "fixture": "holdout",
+    "source_commit": "a3b2cd44e6487492849e4390bf25b993d5dc231e",
+    "time_ms": 337.9,
+    "gold": 4,
+    "replay": {
+      "emitted": 4,
+      "correct": 4,
+      "precision": 1.0,
+      "recall": 1.0,
+      "evidence_resolved": 4,
+      "documents": 1
+    },
+    "baseline_lexical": {
+      "emitted": 4,
+      "matches": 4,
+      "precision_proxy": 1.0,
+      "recall_proxy": 1.0
+    },
+    "coverage": {
+      "tracked": 1,
+      "eligible": 1,
+      "with_status": 1,
+      "semantic_complete": 0
+    },
+    "source_intact": true,
+    "provider_calls": 0,
+    "host_cost_micros": null
+  }
+]
