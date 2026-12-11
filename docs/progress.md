@@ -80,3 +80,9 @@
 - Done in `2cc5e16`. Uses Python AST and TypeScript text hints on eligible Git blobs; upstream is disabled by ADR-004.
 - Ruff, 13 unittest tests and 9 strict OpenSpec changes passed. Both fixtures emitted the expected language, declaration and explicit partial Git/text coverage.
 - Current count after this task is P0 10/22, P1 0/7, P2 0/1. Next is BSA-011.
+
+### BSA-011
+
+- Done in `63fec18`. Adds bsa architecture and the first Agent Skill reference. The diagram depicts snapshot membership; deployment and integration remain explicitly unknown until supported.
+- Ruff, 13 unittest tests and 10 strict OpenSpec changes passed. Both reference architectures resolved every interface evidence ID, produced Mermaid component views and declared unknown deployment.
+- Current count after this task is P0 11/22, P1 0/7, P2 0/1. Next is BSA-012.

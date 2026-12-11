@@ -245,9 +245,11 @@
         "FR03",
         "FR06"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 13 unittest tests and 10 strict OpenSpec changes passed. Both reference architectures resolved every interface evidence ID, produced Mermaid component views and declared unknown deployment."
+      ],
+      "commit": "63fec18"
     },
     {
       "id": "BSA-012",
