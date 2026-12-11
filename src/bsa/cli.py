@@ -6,6 +6,7 @@ import sys
 from importlib.metadata import version
 from pathlib import Path
 
+from bsa.architecture import architecture
 from bsa.artifacts import ArtifactError, canonical_hash, stable_id, validate_bundle
 from bsa.inventory import inventory
 from bsa.output import write_json
@@ -60,7 +61,7 @@ def main(argv=None):
     init.add_argument("--exclude", action="append", default=[])
     scan = subcommands.add_parser("inventory", help="inventory the pinned Git snapshot")
     scan.add_argument("--run", required=True)
-    for command in ("next", "submit", "validate", "recon"):
+    for command in ("next", "submit", "validate", "recon", "architecture"):
         action = subcommands.add_parser(command)
         action.add_argument("--run", required=True)
         if command == "submit":
@@ -75,6 +76,10 @@ def main(argv=None):
             result, ledger = inventory(source, manifest["source_commit"], manifest["exclusions"])
             write_json(target / "inventory.json", result)
             write_json(target / "scope-ledger.json", ledger)
+        elif args.command == "architecture":
+            target, source, manifest = read_run(args.run)
+            result = architecture(source, manifest)
+            write_json(target / "architecture.json", result)
         elif args.command == "recon":
             target, source, manifest = read_run(args.run)
             result = recognize(source, manifest)

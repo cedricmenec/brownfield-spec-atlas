@@ -5,7 +5,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from bsa.architecture import architecture
 from bsa.cli import initialize, main
+from bsa.evidence import EvidenceResolver
 from bsa.inventory import inventory, read_text_blob
 from bsa.recon import recognize
 
@@ -52,6 +54,14 @@ class InventoryTests(unittest.TestCase):
                 self.assertTrue(all(item["language"] == language for item in components))
                 self.assertIn(symbol, {decl["name"] for item in components
                                        for decl in item["declarations"]})
+                views = architecture(source, manifest)
+                self.assertEqual(views["views"]["deployment"]["status"], "unknown")
+                self.assertIn("flowchart TB", views["diagram_mermaid"])
+                self.assertTrue(views["evidence"])
+                resolver = EvidenceResolver(source, manifest["source_commit"])
+                references = {item["id"]: item for item in views["evidence"]}
+                for item in views["views"]["interfaces"]["declarations"]:
+                    resolver.verify(references[item["evidence_id"]])
                 with patch("builtins.print"):
                     self.assertEqual(main(["inventory", "--run", str(out)]), 0)
                 self.assertEqual(json.loads((out / "inventory.json").read_text()), result)
