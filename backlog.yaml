@@ -340,9 +340,11 @@
         "FR09",
         "FR11"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 15 unittest tests and 14 strict OpenSpec changes passed. The CLI integration generated a candidate accepted by OpenSpec 2.4.0, resolved its evidence index link, refused overwrite and preserved source."
+      ],
+      "commit": "ffe3947"
     },
     {
       "id": "BSA-016",

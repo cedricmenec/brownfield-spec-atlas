@@ -104,3 +104,9 @@
 - Done in `b3ad71d`. Adds bsa audit. An independent host decision is required and all evidence is re-resolved.
 - Ruff, 14 unittest tests and 13 strict OpenSpec changes passed. Tests excluded an obsolete comment and a contradictory static test, preserved the counterexample, and rejected an altered excerpt hash.
 - Current count after this task is P0 14/22, P1 0/7, P2 0/1. Next is BSA-015.
+
+### BSA-015
+
+- Done in `ffe3947`. Adds bsa export with staged publication and a partial-run report.
+- Ruff, 15 unittest tests and 14 strict OpenSpec changes passed. The CLI integration generated a candidate accepted by OpenSpec 2.4.0, resolved its evidence index link, refused overwrite and preserved source.
+- Current count after this task is P0 15/22, P1 0/7, P2 0/1. Next is BSA-016.
