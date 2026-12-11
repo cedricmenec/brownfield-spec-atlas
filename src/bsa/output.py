@@ -6,7 +6,7 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 
-def write_json(path, data):
+def write_json(path, data, *, overwrite=True):
     temporary = None
     try:
         with NamedTemporaryFile(
@@ -17,7 +17,10 @@ def write_json(path, data):
             handle.write("\n")
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(temporary, path)
+        if overwrite:
+            os.replace(temporary, path)
+        else:
+            os.link(temporary, path)
     finally:
         if temporary is not None:
             Path(temporary).unlink(missing_ok=True)

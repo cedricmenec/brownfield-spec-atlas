@@ -9,9 +9,15 @@ from bsa.output import write_json
 from bsa.snapshot import nonsymlink_path, read_run
 
 
-def pending_tasks(run):
-    _, source, manifest = read_run(run)
-    _, ledger = inventory(source, manifest["source_commit"], manifest["exclusions"])
+def task_plan(source, manifest):
+    summary, ledger = inventory(source, manifest["source_commit"], manifest["exclusions"])
+    prep_key = [manifest["run_id"], "inventory", manifest["config_hash"]]
+    prerequisite = {
+        "id": stable_id("task", prep_key), "stage": "inventory",
+        "scope_id": manifest["run_id"], "dependencies": [],
+        "input_hash": canonical_hash(prep_key), "attempts": 1,
+        "status": "validated", "output_hash": canonical_hash([summary, ledger]),
+    }
     tasks = []
     for unit in ledger["units"]:
         if unit["status"] == "ignored":
@@ -19,11 +25,12 @@ def pending_tasks(run):
         key = [manifest["run_id"], "extract", unit["path"]]
         task = {
             "id": stable_id("task", key), "stage": "extract", "scope_id": unit["id"],
-            "dependencies": [], "input_hash": canonical_hash(key),
+            "dependencies": [prerequisite["id"]],
+            "input_hash": canonical_hash([key, prerequisite["output_hash"]]),
             "attempts": 0, "status": "pending", "output_hash": None,
         }
         tasks.append((task, unit["path"]))
-    return tasks
+    return prerequisite, tasks
 
 
 def result_path(target, task_id):
@@ -31,9 +38,15 @@ def result_path(target, task_id):
 
 
 def next_task(run):
-    target, _, manifest = read_run(run)
-    for task, path in pending_tasks(target):
-        if not result_path(target, task["id"]).exists():
+    target, source, manifest = read_run(run)
+    prerequisite, tasks = task_plan(source, manifest)
+    resolver = EvidenceResolver(source, manifest["source_commit"], manifest["exclusions"])
+    for task, path in tasks:
+        result = result_path(target, task["id"])
+        if result.exists():
+            bundle = json.loads(result.read_text(encoding="utf-8"))
+            _verify_bundle(bundle, task, path, manifest, resolver, prerequisite)
+        else:
             return {
                 "task": task, "commit": manifest["source_commit"], "path": path,
                 "result_fields": ["statement", "start_line", "end_line"],
@@ -41,11 +54,11 @@ def next_task(run):
     return {"task": None}
 
 
-def _verify_bundle(bundle, task, path, manifest, resolver):
+def _verify_bundle(bundle, task, path, manifest, resolver, prerequisite):
     validate_bundle(bundle)
-    if bundle["manifest"] != manifest or len(bundle["tasks"]) != 1:
+    if bundle["manifest"] != manifest or len(bundle["tasks"]) != 2 or bundle["tasks"][0] != prerequisite:
         raise ArtifactError("Result run mismatch")
-    completed = bundle["tasks"][0]
+    completed = bundle["tasks"][1]
     content = {name: bundle[name] for name in ("evidence", "claims", "requirements")}
     expected = task | {
         "attempts": 1, "status": "validated", "output_hash": canonical_hash(content),
@@ -63,7 +76,8 @@ def _verify_bundle(bundle, task, path, manifest, resolver):
 
 def submit(run, task_id, payload):
     target, source, manifest = read_run(run)
-    task_paths = {task["id"]: (task, path) for task, path in pending_tasks(target)}
+    prerequisite, tasks = task_plan(source, manifest)
+    task_paths = {task["id"]: (task, path) for task, path in tasks}
     if task_id not in task_paths:
         raise ArtifactError("Unknown task ID")
     task, path = task_paths[task_id]
@@ -85,22 +99,22 @@ def submit(run, task_id, payload):
     }
     content = {"evidence": [evidence], "claims": [claim], "requirements": []}
     completed = task | {"status": "validated", "attempts": 1, "output_hash": canonical_hash(content)}
-    bundle = {"manifest": manifest, "tasks": [completed], **content}
-    _verify_bundle(bundle, task, path, manifest, resolver)
-    write_json(destination, bundle)
+    bundle = {"manifest": manifest, "tasks": [prerequisite, completed], **content}
+    _verify_bundle(bundle, task, path, manifest, resolver, prerequisite)
+    write_json(destination, bundle, overwrite=False)
     return bundle
 
 
 def collect_results(run):
     target, source, manifest = read_run(run)
     results = []
-    tasks = pending_tasks(target)
+    prerequisite, tasks = task_plan(source, manifest)
     resolver = EvidenceResolver(source, manifest["source_commit"], manifest["exclusions"])
     for task, path in tasks:
         result = result_path(target, task["id"])
         if result.exists():
             bundle = json.loads(result.read_text(encoding="utf-8"))
-            _verify_bundle(bundle, task, path, manifest, resolver)
+            _verify_bundle(bundle, task, path, manifest, resolver, prerequisite)
             results.append(bundle)
     return results, len(tasks) - len(results)
 

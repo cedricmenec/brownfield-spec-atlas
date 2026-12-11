@@ -138,3 +138,22 @@ class SnapshotTests(unittest.TestCase):
         with self.assertRaises(ArtifactError):
             publish(self.out, os.environ["BSA_OPENSPEC"])
         self.assertEqual((self.source / "file.py").read_text(), "answer = 42\n")
+
+    def test_interrupted_result_can_resume_and_tampering_fails(self):
+        initialize(self.source, "HEAD", self.out, [])
+        task = next_task(self.out)["task"]
+        self.assertEqual(len(task["dependencies"]), 1)
+        payload = {"statement": "The answer is 42", "start_line": 1, "end_line": 1}
+        with patch("bsa.output.os.link", side_effect=OSError("interrupted")), self.assertRaises(
+            OSError,
+        ):
+            submit(self.out, task["id"], payload)
+        self.assertEqual(next_task(self.out)["task"], task)
+        submit(self.out, task["id"], payload)
+        self.assertIsNone(next_task(self.out)["task"])
+        state_path = self.out / f"{task['id']}.json"
+        state = json.loads(state_path.read_text())
+        state["tasks"][1]["input_hash"] = "0" * 64
+        state_path.write_text(json.dumps(state))
+        with self.assertRaises(ArtifactError):
+            next_task(self.out)
