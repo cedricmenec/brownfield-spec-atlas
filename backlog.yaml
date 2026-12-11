@@ -17,9 +17,11 @@
         "NFR07",
         "FR12"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "GitHub Actions 48897688877: Ruff, strict OpenSpec 2.4.0, compileall and 3 unittest checks passed; tracked file review found no target repo or keys."
+      ],
+      "commit": "319a1f8"
     },
     {
       "id": "BSA-002",

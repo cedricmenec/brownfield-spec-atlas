@@ -19,3 +19,10 @@
 - Commit / diff:
 - Limitations or blocker:
 - Next eligible task:
+
+### BSA-001
+
+- Done in `319a1f8`. Initialized OpenSpec 2.4.0 for product changes and pinned Ruff 0.17.7 in CI.
+- Local Ruff, compileall, 3 unittest tests and strict OpenSpec validation passed. Tracked file and Git tree review found no key files or embedded target repository.
+- [GitHub Actions 48897688877](https://github.com/cedricmenec/brownfield-spec-atlas/actions/runs/48897688877) passed the same checks.
+- Current count after this task is P0 1/22, P1 0/7, P2 0/1. Next is BSA-002.
