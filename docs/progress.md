@@ -68,3 +68,9 @@
 - Done in `b5ae92e`. The sequential host exchange returns one task per eligible file, accepts one bounded observation and verifies the stored bundle against the pinned source.
 - Ruff, 11 unittest tests and 7 strict OpenSpec changes passed. A simulated host produced a verifiable claim; an incomplete or duplicate result was refused without changing the source.
 - Current count after this task is P0 8/22, P1 0/7, P2 0/1. Next is BSA-009. The exchange is intentionally minimal; audit, richer results and recovery are later tasks.
+
+### BSA-009
+
+- Done in `3382765`. The renderer emits OpenSpec Markdown grouped by capability. The separate publisher will enforce audit and evidence gates.
+- Ruff, 13 unittest tests and 8 strict product changes passed. The pinned OpenSpec 2.4.0 CLI passed a generated candidate in a fresh temporary tree. Inferred, unknown and contradicted claims were excluded.
+- Current count after this task is P0 9/22, P1 0/7, P2 0/1. Next is BSA-010.

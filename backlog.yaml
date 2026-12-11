@@ -199,9 +199,11 @@
         "FR07",
         "FR09"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 13 unittest tests and 8 strict product changes passed. The pinned OpenSpec 2.4.0 CLI passed a generated candidate in a fresh temporary tree. Inferred, unknown and contradicted claims were excluded."
+      ],
+      "commit": "3382765"
     },
     {
       "id": "BSA-010",
