@@ -39,9 +39,11 @@
         "FR05",
         "NFR06"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 4 unittest tests and 2 strict OpenSpec changes passed; corpus validator checked 16 golden scenarios, source line ranges and 3 negative cases."
+      ],
+      "commit": "f3eba67"
     },
     {
       "id": "BSA-003",

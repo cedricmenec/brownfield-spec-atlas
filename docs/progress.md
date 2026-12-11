@@ -26,3 +26,9 @@
 - Local Ruff, compileall, 3 unittest tests and strict OpenSpec validation passed. Tracked file and Git tree review found no key files or embedded target repository.
 - [GitHub Actions 48897688877](https://github.com/cedricmenec/brownfield-spec-atlas/actions/runs/48897688877) passed the same checks.
 - Current count after this task is P0 1/22, P1 0/7, P2 0/1. Next is BSA-002.
+
+### BSA-002
+
+- Done in `f3eba67`. Added synthetic TypeScript invitations, Python orders and a separate reservation holdout. Golden annotations live outside the input directories.
+- Ruff, 4 unittest tests and strict validation of 2 OpenSpec changes passed. Corpus assertions check 16 scenario IDs and evidence ranges, the obsolete comment, the contradictory test and the synthetic secret canary. The contradictory test is fixture data.
+- Current count after this task is P0 2/22, P1 0/7, P2 0/1. Next is BSA-003.
