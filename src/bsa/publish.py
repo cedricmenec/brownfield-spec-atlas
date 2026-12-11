@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 
 from bsa.artifacts import ArtifactError
 from bsa.audit import audit_requirements
+from bsa.budget import usage_report
 from bsa.evidence import EvidenceResolver
 from bsa.output import write_json
 from bsa.render import inline, render_candidates
@@ -139,7 +140,7 @@ def publish(run, openspec):
             "source_commit": manifest["source_commit"], "status": "partial",
             "tracked": inventory["tracked"], "eligible": inventory["eligible"],
             "excluded": inventory["excluded"], "documents": len(documents),
-            "questions": len(audited["questions"]), "usage": {"cost": None, "source": "unknown"},
+            "questions": len(audited["questions"]), "usage": usage_report(target),
         }
         write_json(root / "report.json", report)
         _validate_openspec(root, openspec)

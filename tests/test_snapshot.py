@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from bsa.artifacts import ArtifactError
+from bsa.budget import BudgetExhausted, configure_budget, usage_report
 from bsa.cli import initialize, main
 from bsa.evidence import EvidenceResolver
 from bsa.inventory import inventory
@@ -191,3 +192,31 @@ class SnapshotTests(unittest.TestCase):
             ]), 3)
             self.assertNotIn(fake, repr(output.call_args_list))
         self.assertFalse((self.out / f"{task['id']}.json").exists())
+
+    def test_quota_and_unknown_cost_stop_safely(self):
+        initialize(self.source, "HEAD", self.out, [])
+        configure_budget(self.out, 1, 60, False)
+        task = next_task(self.out)["task"]
+        with self.assertRaises(ArtifactError):
+            submit(self.out, task["id"], {})
+        with self.assertRaisesRegex(BudgetExhausted, "Submission limit"):
+            submit(self.out, task["id"], {})
+        self.assertEqual(usage_report(self.out)["status"], "partial")
+        self.assertIsNone(usage_report(self.out)["cost_micros"])
+
+        alternate = self.root / "other-run"
+        initialize(self.source, "HEAD", alternate, [])
+        configure_budget(alternate, 10, 60, True)
+        with self.assertRaisesRegex(BudgetExhausted, "telemetry"):
+            submit(alternate, next_task(alternate)["task"]["id"], {})
+        self.assertEqual(usage_report(alternate)["submissions"], 0)
+        self.assertIsNone(usage_report(alternate)["cost_micros"])
+
+    def test_retry_limit(self):
+        initialize(self.source, "HEAD", self.out, [])
+        task = next_task(self.out)["task"]
+        for _ in range(2):
+            with self.assertRaisesRegex(ArtifactError, "fields"):
+                submit(self.out, task["id"], {})
+        with self.assertRaisesRegex(BudgetExhausted, "Task retry limit"):
+            submit(self.out, task["id"], {})

@@ -3,6 +3,7 @@
 import json
 
 from bsa.artifacts import ArtifactError, canonical_hash, stable_id, validate_bundle
+from bsa.budget import reserve_submission
 from bsa.evidence import EvidenceResolver
 from bsa.inventory import inventory
 from bsa.output import write_json
@@ -61,9 +62,10 @@ def _verify_bundle(bundle, task, path, manifest, resolver, prerequisite):
     completed = bundle["tasks"][1]
     content = {name: bundle[name] for name in ("evidence", "claims", "requirements")}
     expected = task | {
-        "attempts": 1, "status": "validated", "output_hash": canonical_hash(content),
+        "attempts": completed["attempts"], "status": "validated",
+        "output_hash": canonical_hash(content),
     }
-    if completed != expected:
+    if completed != expected or not 1 <= completed["attempts"] <= 2:
         raise ArtifactError("Result task or hash mismatch")
     if len(bundle["evidence"]) != 1 or len(bundle["claims"]) != 1:
         raise ArtifactError("Expected one evidence record and one claim")
@@ -84,6 +86,7 @@ def submit(run, task_id, payload):
     destination = result_path(target, task_id)
     if destination.exists():
         raise ArtifactError("Task already submitted")
+    attempt = reserve_submission(target, task_id)
     if not isinstance(payload, dict) or set(payload) != {"statement", "start_line", "end_line"}:
         raise ArtifactError("Invalid host result fields")
     statement = payload["statement"]
@@ -98,7 +101,7 @@ def submit(run, task_id, payload):
         "contrary_evidence_ids": [],
     }
     content = {"evidence": [evidence], "claims": [claim], "requirements": []}
-    completed = task | {"status": "validated", "attempts": 1, "output_hash": canonical_hash(content)}
+    completed = task | {"status": "validated", "attempts": attempt, "output_hash": canonical_hash(content)}
     bundle = {"manifest": manifest, "tasks": [prerequisite, completed], **content}
     _verify_bundle(bundle, task, path, manifest, resolver, prerequisite)
     write_json(destination, bundle, overwrite=False)

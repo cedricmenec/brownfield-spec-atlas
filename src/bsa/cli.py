@@ -9,6 +9,7 @@ from pathlib import Path
 from bsa.architecture import architecture
 from bsa.artifacts import ArtifactError, canonical_hash, stable_id, validate_bundle
 from bsa.audit import audit_requirements
+from bsa.budget import BudgetExhausted, configure_budget, usage_report
 from bsa.domain import build_domain_map
 from bsa.evidence import EvidenceResolver
 from bsa.extraction import extract_requirements
@@ -68,7 +69,7 @@ def main(argv=None):
     scan = subcommands.add_parser("inventory", help="inventory the pinned Git snapshot")
     scan.add_argument("--run", required=True)
     for command in (
-        "next", "submit", "validate", "recon", "architecture", "domain", "extract", "audit", "export", "excerpt",
+        "next", "submit", "validate", "recon", "architecture", "domain", "extract", "audit", "export", "excerpt", "budget", "status",
     ):
         action = subcommands.add_parser(command)
         action.add_argument("--run", required=True)
@@ -82,6 +83,10 @@ def main(argv=None):
             action.add_argument("--path", required=True)
             action.add_argument("--start", type=int, required=True)
             action.add_argument("--end", type=int, required=True)
+        if command == "budget":
+            action.add_argument("--max-submissions", type=int, default=100)
+            action.add_argument("--max-seconds", type=int, default=3600)
+            action.add_argument("--require-cost", action="store_true")
     args = parser.parse_args(argv)
     try:
         if args.command == "init":
@@ -120,6 +125,12 @@ def main(argv=None):
             _, source, manifest = read_run(args.run)
             resolver = EvidenceResolver(source, manifest["source_commit"], manifest["exclusions"])
             result = resolver.excerpt(args.path, args.start, args.end)
+        elif args.command in {"budget", "status"}:
+            target, _, _ = read_run(args.run)
+            result = (
+                configure_budget(target, args.max_submissions, args.max_seconds, args.require_cost)
+                if args.command == "budget" else usage_report(target)
+            )
         elif args.command == "recon":
             target, source, manifest = read_run(args.run)
             result = recognize(source, manifest)
@@ -134,6 +145,9 @@ def main(argv=None):
     except ValidatorUnavailable as error:
         print(f"bsa: {error}", file=sys.stderr)
         return 5
+    except BudgetExhausted as error:
+        print(f"bsa: {error}", file=sys.stderr)
+        return 4
     except ArtifactError as error:
         print(f"bsa: {error}", file=sys.stderr)
         return 3
