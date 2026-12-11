@@ -85,9 +85,11 @@
         "FR07",
         "NFR04"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Installed-package tests: 6 unittest tests passed including 9 invalid record mutations; Ruff and 3 strict OpenSpec changes passed."
+      ],
+      "commit": "ac891f7"
     },
     {
       "id": "BSA-005",

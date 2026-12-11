@@ -38,3 +38,9 @@
 - Done in `73cfc1d` under the acceptance clause permitting a documented fallback. The receiver check was actual pinned Spec-gen static analysis on A and B. Provider-based generation and the end-to-end DiUS and composition trials were unrun for the reasons in the [spike report](benchmarks/bsa-003-reuse.md).
 - [ADR-004](decisions/ADR-004-reuse.md) selects Git/text and the sequential host workflow. The procurement and full quality comparison remain outside this result.
 - Current count after this task is P0 3/22, P1 0/7, P2 0/1. Next is BSA-004.
+
+### BSA-004
+
+- Done in `ac891f7`. Uses packaged JSON Schema 2020-12 via jsonschema 4.26.0, canonical SHA-256 IDs and local cross-record integrity checks. Git blob resolution and export eligibility are later gates.
+- `python -m pip install .`, `python -m unittest discover -s tests -v` (6 passed including 9 invalid mutations), `python -m ruff check .`, and OpenSpec 2.4.0 `validate --all --strict` (3 changes) passed.
+- Current count after this task is P0 4/22, P1 0/7, P2 0/1. Next is BSA-005.
