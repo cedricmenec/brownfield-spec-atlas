@@ -13,6 +13,7 @@ from bsa.domain import build_domain_map
 from bsa.extraction import extract_requirements
 from bsa.inventory import inventory
 from bsa.output import write_json
+from bsa.publish import ValidatorUnavailable, publish
 from bsa.recon import recognize
 from bsa.snapshot import SnapshotError, nonsymlink_path, read_run, snapshot
 from bsa.workflow import next_task, submit, validate_run
@@ -65,7 +66,7 @@ def main(argv=None):
     scan = subcommands.add_parser("inventory", help="inventory the pinned Git snapshot")
     scan.add_argument("--run", required=True)
     for command in (
-        "next", "submit", "validate", "recon", "architecture", "domain", "extract", "audit",
+        "next", "submit", "validate", "recon", "architecture", "domain", "extract", "audit", "export",
     ):
         action = subcommands.add_parser(command)
         action.add_argument("--run", required=True)
@@ -73,6 +74,8 @@ def main(argv=None):
             action.add_argument("--task", required=True)
         if command in {"submit", "domain", "extract", "audit"}:
             action.add_argument("--file", type=Path, required=True)
+        if command == "export":
+            action.add_argument("--openspec", default="openspec")
     args = parser.parse_args(argv)
     try:
         if args.command == "init":
@@ -105,6 +108,8 @@ def main(argv=None):
             decisions = json.loads(args.file.read_text(encoding="utf-8"))
             result = audit_requirements(source, manifest, extracted, decisions)
             write_json(target / "audit.json", result)
+        elif args.command == "export":
+            result = publish(args.run, args.openspec)
         elif args.command == "recon":
             target, source, manifest = read_run(args.run)
             result = recognize(source, manifest)
@@ -116,6 +121,9 @@ def main(argv=None):
         else:
             result = validate_run(args.run)
         print(json.dumps(result))
+    except ValidatorUnavailable as error:
+        print(f"bsa: {error}", file=sys.stderr)
+        return 5
     except ArtifactError as error:
         print(f"bsa: {error}", file=sys.stderr)
         return 3

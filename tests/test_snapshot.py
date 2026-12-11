@@ -1,11 +1,15 @@
+import json
+import os
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from bsa.artifacts import ArtifactError
-from bsa.cli import initialize
+from bsa.cli import initialize, main
 from bsa.evidence import EvidenceResolver
+from bsa.publish import publish
 from bsa.snapshot import SnapshotError
 from bsa.workflow import next_task, submit, validate_run
 
@@ -62,13 +66,13 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(evidence["blob_hash"], self.git(
             "rev-parse", "HEAD:file.py",
         ).decode().strip())
-        for patch in (
+        for mutation in (
             {"commit": "a" * 40}, {"path": "missing.py"}, {"path": "../file.py"},
             {"end_line": 2}, {"start_line": 0}, {"blob_hash": "0" * 40},
             {"excerpt_hash": "0" * 64}, {"id": "ev-invalid"},
         ):
-            with self.subTest(patch=patch), self.assertRaises(ArtifactError):
-                resolver.verify(evidence | patch)
+            with self.subTest(mutation=mutation), self.assertRaises(ArtifactError):
+                resolver.verify(evidence | mutation)
         excluded = EvidenceResolver(self.source, manifest["source_commit"], ["*.py"])
         with self.assertRaises(ArtifactError):
             excluded.verify(evidence)
@@ -88,3 +92,49 @@ class SnapshotTests(unittest.TestCase):
         with self.assertRaises(ArtifactError):
             submit(self.out, task["id"], payload)
         self.assertEqual((self.source / "file.py").read_bytes(), before)
+
+    @unittest.skipUnless(os.environ.get("BSA_OPENSPEC"), "Pinned OpenSpec CLI not configured")
+    def test_candidate_publication_through_cli(self):
+        initialize(self.source, "HEAD", self.out, [])
+        payload = self.root / "payload.json"
+        anchor = {"path": "file.py", "start_line": 1, "end_line": 1}
+        proposal = [{
+            "name": "Answer", "responsibility": "Provide the answer", "actors": ["Caller"],
+            "glossary": {"Answer": "The fixed response"}, "dependencies": [], "anchor": anchor,
+        }]
+        with patch("builtins.print"):
+            for command in ("inventory", "architecture"):
+                self.assertEqual(main([command, "--run", str(self.out)]), 0)
+            payload.write_text(json.dumps(proposal))
+            self.assertEqual(main(["domain", "--run", str(self.out), "--file", str(payload)]), 0)
+            domain = json.loads((self.out / "domain-map.json").read_text())
+            proposal = [{
+                "capability_id": domain["capabilities"][0]["id"], "title": "Fixed answer",
+                "behavior": "assign the value 42", "scenarios": [{
+                    "given": ["The module is available"], "when": "its answer is read",
+                    "then": ["the value is 42"], "type": "nominal", "anchor": anchor,
+                }],
+            }]
+            payload.write_text(json.dumps(proposal))
+            self.assertEqual(main(["extract", "--run", str(self.out), "--file", str(payload)]), 0)
+            extracted = json.loads((self.out / "extraction.json").read_text())
+            payload.write_text(json.dumps([{
+                "requirement_id": extracted["requirements"][0]["id"], "reason": "Code agrees",
+                "outcome": "supported", "counterexamples": [],
+            }]))
+            self.assertEqual(main(["audit", "--run", str(self.out), "--file", str(payload)]), 0)
+            self.assertEqual(main([
+                "export", "--run", str(self.out), "--openspec", os.environ["BSA_OPENSPEC"],
+            ]), 0)
+        candidate = self.out / "candidate"
+        spec = next(candidate.glob("openspec/specs/*/spec.md"))
+        index = (spec.parent / "../../../docs/discovery/evidence-index.md").resolve()
+        proof = extracted["evidence"][0]["id"]
+        self.assertIn(proof, spec.read_text())
+        self.assertIn(proof, index.read_text())
+        self.assertTrue((candidate / "docs/domain/domain-map.md").is_file())
+        self.assertTrue((candidate / "docs/architecture/overview.md").is_file())
+        self.assertEqual(json.loads((candidate / "report.json").read_text())["status"], "partial")
+        with self.assertRaises(ArtifactError):
+            publish(self.out, os.environ["BSA_OPENSPEC"])
+        self.assertEqual((self.source / "file.py").read_text(), "answer = 42\n")
