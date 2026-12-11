@@ -134,3 +134,13 @@
 - Done in `1eadd12`. Adds portable installation, sequential workflow instructions and a replay using the public CLI.
 - The official skills-ref validator at 83021e2be457a9b6679148719c1f6074f0ad975e accepted the skill. The provider-free demo exported one validated candidate; Ruff, 19 tests and 18 strict product changes passed.
 - Current count after this task is P0 19/22, P1 0/7, P2 0/1. Next is BSA-020.
+
+### BSA-020
+
+- Blocked after partial delivery in `b95193b`. Three real local runs each on A, B and holdout validated candidate OpenSpec, resolved 16 prepared scenarios per repetition and left source intact. The preliminary lexical baseline and all nine raw measurements are in the [report](benchmarks/bsa-020-evaluation.md). Prepared replay is not independent model evidence.
+- The independent trial failed before completion with a read-only filesystem, then automatic review denied escalation due to possible external API cost without explicit authorization. No completed output or measured token/cost data from that attempted trial.
+- P0 19/22 done, 1 blocked, 2 gated. P1 0/7 and P2 0/1 done. Backlog entries still todo remain gated by BSA-020 or BSA-022.
+
+## Resume checkpoint
+
+Use branch `bsa/implementation` and [draft PR #33](https://github.com/cedricmenec/brownfield-spec-atlas/pull/33). Read the six repository references, then reproduce the CI checks and review the [requirement coverage](requirements-coverage.md). Preserve golden annotations. Resume BSA-020 with a fresh approved independent evaluator scoped to synthetic fixture excerpts, no golden access for extraction, bounded repetitions and an independent reviewer. Reproduce the provider-free benchmark with `scripts/evaluate.py` and keep replay and independent trial results separate. When the measured MVP gates pass, complete BSA-021, BSA-022 and eligible M5 tasks in dependency order. Do not merge this PR.
