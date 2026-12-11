@@ -290,9 +290,11 @@
         "FR05",
         "FR06"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 14 unittest tests and 12 strict OpenSpec changes passed. Prepared fixture inputs preserved all 12 A/B golden scenario anchors and outcomes, including critical errors and alternate paths. This contract check does not measure miner quality."
+      ],
+      "commit": "941a6de"
     },
     {
       "id": "BSA-014",

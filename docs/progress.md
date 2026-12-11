@@ -92,3 +92,9 @@
 - Done in `2d76e0c`. Adds bsa domain and a skill reference for capability, actor and glossary proposals. Semantic proposals come from the host agent.
 - Ruff, 13 unittest tests and 11 strict OpenSpec changes passed. The two host proposals aligned with the tenant invitation and order lifecycle fixture domains, resolved anchors and preserved hypothesis status.
 - Current count after this task is P0 12/22, P1 0/7, P2 0/1. Next is BSA-013.
+
+### BSA-013
+
+- Done in `941a6de`. Adds bsa extract and keeps all requirements pending independent audit.
+- Ruff, 14 unittest tests and 12 strict OpenSpec changes passed. Prepared fixture inputs preserved all 12 A/B golden scenario anchors and outcomes, including critical errors and alternate paths. This contract check does not measure miner quality.
+- Current count after this task is P0 13/22, P1 0/7, P2 0/1. Next is BSA-014.
