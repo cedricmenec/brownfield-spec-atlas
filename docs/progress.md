@@ -122,3 +122,9 @@
 - Done in `080390b`. Adds bsa excerpt with explicitly untrusted text and conservative secret screening, plus a bounded host payload contract.
 - Ruff, 17 unittest tests and 16 strict OpenSpec changes passed. The adversarial test exercised a synthetic inline secret, oversized blob, symlink, traversal and an inert source instruction. The canary did not enter logs or artifacts.
 - Current count after this task is P0 17/22, P1 0/7, P2 0/1. Next is BSA-018.
+
+### BSA-018
+
+- Done in `cee8299`. Tracks local next/submit attempts under a POSIX lock. No provider calls or cost estimates. Rich discovery steps are bounded separately by payload size.
+- Ruff, 19 unittest tests and 17 strict OpenSpec changes passed. Tests exercised the known submission cap, one retry, and a conservative stop with cost reported null.
+- Current count after this task is P0 18/22, P1 0/7, P2 0/1. Next is BSA-019.

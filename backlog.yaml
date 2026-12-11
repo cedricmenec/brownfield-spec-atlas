@@ -410,9 +410,11 @@
         "FR11",
         "NFR03"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 19 unittest tests and 17 strict OpenSpec changes passed. Tests exercised the known submission cap, one retry, and a conservative stop with cost reported null."
+      ],
+      "commit": "cee8299"
     },
     {
       "id": "BSA-019",
