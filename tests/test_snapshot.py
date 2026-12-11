@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from bsa.artifacts import ArtifactError
 from bsa.cli import initialize
+from bsa.evidence import EvidenceResolver
 from bsa.snapshot import SnapshotError
 
 
@@ -49,3 +51,23 @@ class SnapshotTests(unittest.TestCase):
                 initialize(repo, ref, out, [])
         self.assertFalse(self.out.exists())
         self.assertFalse((self.source / "run").exists())
+
+    def test_evidence_validates_pinned_blob_and_rejects_tampering(self):
+        manifest = initialize(self.source, "HEAD", self.out, [])
+        resolver = EvidenceResolver(self.source, manifest["source_commit"])
+        (self.source / "file.py").write_text("answer = 43\n")
+        evidence = resolver.reference("file.py", 1, 1, "implementation")
+        resolver.verify(evidence)
+        self.assertEqual(evidence["blob_hash"], self.git(
+            "rev-parse", "HEAD:file.py",
+        ).decode().strip())
+        for patch in (
+            {"commit": "a" * 40}, {"path": "missing.py"}, {"path": "../file.py"},
+            {"end_line": 2}, {"start_line": 0}, {"blob_hash": "0" * 40},
+            {"excerpt_hash": "0" * 64}, {"id": "ev-invalid"},
+        ):
+            with self.subTest(patch=patch), self.assertRaises(ArtifactError):
+                resolver.verify(evidence | patch)
+        excluded = EvidenceResolver(self.source, manifest["source_commit"], ["*.py"])
+        with self.assertRaises(ArtifactError):
+            excluded.verify(evidence)
