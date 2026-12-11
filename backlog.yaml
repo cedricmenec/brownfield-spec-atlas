@@ -1,0 +1,619 @@
+# Canonical execution backlog. JSON is a valid YAML 1.2 subset; keep it parseable as JSON.
+{
+  "schema_version": 1,
+  "execution_policy": "P0 first; then P1/P2 subject to gates, cost and explicit permissions. No automatic external release.",
+  "tasks": [
+    {
+      "id": "BSA-001",
+      "milestone": "M0",
+      "priority": "P0",
+      "size": "S",
+      "depends_on": [],
+      "objective": "Initialiser le repo de développement autorisé (public, sans donnée privée), docs, AGENTS.md, pyproject, CI, backlog.yaml ; préparer OpenSpec produit",
+      "acceptance": [
+        "CI exécute lint et tests minimaux ; aucune clé ni dépôt cible embarqué"
+      ],
+      "requirements": [
+        "NFR07",
+        "FR12"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-002",
+      "milestone": "M0",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-001"
+      ],
+      "objective": "Créer fixtures A/B, golden et cas négatifs indépendants ; ajouter holdout",
+      "acceptance": [
+        "Golden avec IDs, scénarios et preuves attendus ; fixtures versionnées, secrets factices identifiés"
+      ],
+      "requirements": [
+        "FR05",
+        "NFR06"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-003",
+      "milestone": "M0",
+      "priority": "P0",
+      "size": "L",
+      "depends_on": [
+        "BSA-002"
+      ],
+      "objective": "Spike Spec-gen/DiUS : versions, licences, sorties, qualité, coût, isolation ; ADR make/reuse",
+      "acceptance": [
+        "Rapport A/B/C si applicable, commandes et résultats bruts ; si blocage, motif et fallback documentés"
+      ],
+      "requirements": [
+        "G5",
+        "G6",
+        "ADR04"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-004",
+      "milestone": "M1",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-003"
+      ],
+      "objective": "Schémas JSON, modèle claims/evidence/requirements/tasks, IDs et manifest",
+      "acceptance": [
+        "Tests acceptent exemples valides et refusent refs/collisions/statuts invalides"
+      ],
+      "requirements": [
+        "FR06",
+        "FR07",
+        "NFR04"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-005",
+      "milestone": "M1",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-004"
+      ],
+      "objective": "CLI init, Git snapshot read-only, séparation source/out, configuration",
+      "acceptance": [
+        "Test SHA invalide, sortie dans source, symlink et repo intact ; init réutilisable"
+      ],
+      "requirements": [
+        "FR01",
+        "NFR01"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-006",
+      "milestone": "M1",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-005"
+      ],
+      "objective": "Inventaire Git, exclusions et ledger, surfaces déclarées",
+      "acceptance": [
+        "Décompte exact sur fixtures ; fichiers exclus avec motifs ; aucune lecture hors scope"
+      ],
+      "requirements": [
+        "FR02",
+        "NFR01",
+        "NFR02"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-007",
+      "milestone": "M1",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-004",
+        "BSA-005"
+      ],
+      "objective": "Résolveur de preuve au commit (path/blob/lignes/hash), références et IDs",
+      "acceptance": [
+        "Réf valide résolue ; faux SHA, path, lignes et hash rejetés"
+      ],
+      "requirements": [
+        "FR06",
+        "NFR04"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-008",
+      "milestone": "M1",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-006",
+        "BSA-007"
+      ],
+      "objective": "Steel thread next/submit/validate avec résultat agent simulé",
+      "acceptance": [
+        "Une tâche produit un claim vérifiable ; entrée invalide bloque ; fichier source intact"
+      ],
+      "requirements": [
+        "FR05",
+        "FR06",
+        "FR12"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-009",
+      "milestone": "M1",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-008"
+      ],
+      "objective": "Rendu candidate OpenSpec + contrôle schéma/CLI versionnée",
+      "acceptance": [
+        "Exigence et scénarios valides ; claim inferred non exporté ; CLI de validation réussit"
+      ],
+      "requirements": [
+        "FR07",
+        "FR09"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-010",
+      "milestone": "M2",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-003",
+        "BSA-006",
+        "BSA-008"
+      ],
+      "objective": "Adaptateur reconnaissance choisi M0 ; fallback Git/texte",
+      "acceptance": [
+        "Résultat normalisé pour deux stacks ; indisponibilité amont donne fallback/partial déclaré"
+      ],
+      "requirements": [
+        "FR02",
+        "FR03"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-011",
+      "milestone": "M2",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-010"
+      ],
+      "objective": "Skill recon architecture, composants, interfaces, diagrammes et preuves",
+      "acceptance": [
+        "Vues sur fixture A et B ; architecture inconnue explicitement marquée"
+      ],
+      "requirements": [
+        "FR03",
+        "FR06"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-012",
+      "milestone": "M2",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-010"
+      ],
+      "objective": "Skill domain discovery, capacités, acteurs, glossaire, frontières",
+      "acceptance": [
+        "Domaines proposés cohérents avec golden ; hypothèses explicitement identifiées"
+      ],
+      "requirements": [
+        "FR04"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-013",
+      "milestone": "M2",
+      "priority": "P0",
+      "size": "L",
+      "depends_on": [
+        "BSA-011",
+        "BSA-012",
+        "BSA-008"
+      ],
+      "objective": "Extraction des exigences/scénarios par capacité et variantes",
+      "acceptance": [
+        "Cas nominaux, alternatifs, erreurs et règles critiques golden retrouvés selon métriques"
+      ],
+      "requirements": [
+        "FR05",
+        "FR06"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-014",
+      "milestone": "M2",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-013",
+        "BSA-007"
+      ],
+      "objective": "Auditeur indépendant, contradictions, politique d'export et questions",
+      "acceptance": [
+        "Cas commentaire obsolète / test contradictoire non promus à tort ; preuves invalides bloquées"
+      ],
+      "requirements": [
+        "FR07",
+        "FR08"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-015",
+      "milestone": "M2",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-009",
+        "BSA-011",
+        "BSA-012",
+        "BSA-014"
+      ],
+      "objective": "Publisher docs architecture/domaines, index des preuves et report",
+      "acceptance": [
+        "Sorties conformes à l'arborescence ; aucun lien de preuve cassé ; pas d'écrasement"
+      ],
+      "requirements": [
+        "FR03",
+        "FR04",
+        "FR09",
+        "FR11"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-016",
+      "milestone": "M3",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-008",
+        "BSA-004"
+      ],
+      "objective": "Persistance, tâches et dépendances, reprise crash, hash de config",
+      "acceptance": [
+        "Crash simulé puis reprise ; tâche validée non répétée ; état périmé refusé"
+      ],
+      "requirements": [
+        "FR10",
+        "NFR04",
+        "NFR05"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-017",
+      "milestone": "M3",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-005",
+        "BSA-006"
+      ],
+      "objective": "Durcir isolation, politique prompts/secrets, limites de fichiers, tests adversariaux",
+      "acceptance": [
+        "Injection traitée comme donnée ; aucun secret factice exporté ; symlink/traversal et writes refusés"
+      ],
+      "requirements": [
+        "NFR01",
+        "NFR02",
+        "NFR08"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-018",
+      "milestone": "M3",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-016"
+      ],
+      "objective": "Quotas, retries bornés, budget/usage, arrêt sûr",
+      "acceptance": [
+        "Simuler limite connue et télémétrie inconnue ; arrêt et état partiel ; jamais de coût inconnu affiché zéro"
+      ],
+      "requirements": [
+        "FR11",
+        "NFR03"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-019",
+      "milestone": "M3",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-015",
+        "BSA-016",
+        "BSA-017",
+        "BSA-018"
+      ],
+      "objective": "Packaging Agent Skill, progressive disclosure, instructions d'installation",
+      "acceptance": [
+        "Frontmatter valide ; workflow complet séquentiel par lecture SKILL.md ; pas de dépendance fournisseur obligatoire"
+      ],
+      "requirements": [
+        "FR12",
+        "NFR07"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-020",
+      "milestone": "M4",
+      "priority": "P0",
+      "size": "L",
+      "depends_on": [
+        "BSA-019",
+        "BSA-002"
+      ],
+      "objective": "Evals réels sur fixtures + holdout, comparaison baseline et rapport",
+      "acceptance": [
+        "Précision/rappel, couverture, coûts, limites et commandes reproductibles ; seuils atteints ou écarts bloquants"
+      ],
+      "requirements": [
+        "NFR06",
+        "G5"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-021",
+      "milestone": "M4",
+      "priority": "P0",
+      "size": "M",
+      "depends_on": [
+        "BSA-020"
+      ],
+      "objective": "Revue architecture/sécurité/maintenabilité, correctifs P0, README et demo",
+      "acceptance": [
+        "CI verte, validation OpenSpec et rapport de menace ; installation depuis clone propre"
+      ],
+      "requirements": [
+        "NFR01–08"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-022",
+      "milestone": "M4",
+      "priority": "P0",
+      "size": "S",
+      "depends_on": [
+        "BSA-021"
+      ],
+      "objective": "Release candidate, bilan DoD, manifeste versions et changelog",
+      "acceptance": [
+        "Matrice exigences/tests complète ; pas de publication externe automatique ; tag local/PR prête"
+      ],
+      "requirements": [
+        "FR01–12"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-101",
+      "milestone": "M5",
+      "priority": "P1",
+      "depends_on": [
+        "BSA-022"
+      ],
+      "objective": "Refresh Git incrémental",
+      "acceptance": [
+        "Change touchant un symbole invalide les preuves dépendantes sans écraser une décision humaine"
+      ],
+      "requirements": [
+        "FR13"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-102",
+      "milestone": "M5",
+      "priority": "P1",
+      "depends_on": [
+        "BSA-022"
+      ],
+      "objective": "Workflow d'entretien et décisions métier",
+      "acceptance": [
+        "Validation humaine séparée des observations, journal auditable"
+      ],
+      "requirements": [
+        "FR14"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-103",
+      "milestone": "M5",
+      "priority": "P1",
+      "depends_on": [
+        "BSA-022"
+      ],
+      "objective": "Exécution dynamique explicitement autorisée et isolée",
+      "acceptance": [
+        "Test réel enregistré avec environnement et résultat ; défaut toujours statique"
+      ],
+      "requirements": [
+        "ADR07",
+        "NFR01"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null,
+      "notes": "Only on synthetic fixtures in an explicitly authorized sandbox, never on an arbitrary analyzed repo. Otherwise record blocked, not done."
+    },
+    {
+      "id": "BSA-104",
+      "milestone": "M5",
+      "priority": "P1",
+      "depends_on": [
+        "BSA-022"
+      ],
+      "objective": "Adapter langages additionnels et monorepos",
+      "acceptance": [
+        "Contrats fixtures et limites par langage documentés"
+      ],
+      "requirements": [
+        "FR15"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-105",
+      "milestone": "M5",
+      "priority": "P1",
+      "depends_on": [
+        "BSA-022"
+      ],
+      "objective": "Adaptateur headless Codex/OpenCode ou fournisseur API, si besoin",
+      "acceptance": [
+        "JSON normalisé, quotas mesurables, fake adapter testé"
+      ],
+      "requirements": [
+        "NFR03",
+        "FR12"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null,
+      "notes": "An adapter is optional if a measured need exists; document no-build decision with tests of the existing host workflow if sufficient."
+    },
+    {
+      "id": "BSA-106",
+      "milestone": "M5",
+      "priority": "P1",
+      "depends_on": [
+        "BSA-101"
+      ],
+      "objective": "Import/diff avec specs existantes via PR",
+      "acceptance": [
+        "Aucune fusion silencieuse, conflits et suppressions visibles"
+      ],
+      "requirements": [
+        "FR09",
+        "FR13"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null
+    },
+    {
+      "id": "BSA-107",
+      "milestone": "M5",
+      "priority": "P1",
+      "depends_on": [
+        "BSA-020"
+      ],
+      "objective": "Benchmark plus grand repo autorisé",
+      "acceptance": [
+        "Mesures normalisées et coût par exigence, décision de scaling"
+      ],
+      "requirements": [
+        "NFR06",
+        "G5"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null,
+      "notes": "Use an authorized public repository or synthetic corpus; no proprietary source, no secret; record if real evals are unavailable."
+    },
+    {
+      "id": "BSA-201",
+      "milestone": "M5",
+      "priority": "P2",
+      "depends_on": [
+        "BSA-107"
+      ],
+      "objective": "MCP, recherche sémantique, visualisation ou DB seulement si besoin",
+      "acceptance": [
+        "ADR démontrant gain par rapport à fichiers + CLI"
+      ],
+      "requirements": [
+        "ADR06",
+        "G6"
+      ],
+      "status": "todo",
+      "evidence": [],
+      "commit": null,
+      "notes": "Conditional investigation, not automatic infrastructure implementation. Produce a benchmark-backed ADR; build only if a measured benefit and permissions justify it."
+    }
+  ]
+}
