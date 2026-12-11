@@ -56,3 +56,9 @@
 - Done in `1755abe`. `bsa inventory` writes metadata and scope status from the pinned revision without copying blobs to output. Eligible files are partial until semantic analysis.
 - Ruff, 9 unittest tests and 5 strict OpenSpec changes passed. A counted 1 eligible and 1 excluded before blob read; B counted 2 eligible, 0 excluded. Both CLI artifacts were verified. Untracked files were ignored.
 - Current count after this task is P0 6/22, P1 0/7, P2 0/1. Next is BSA-007.
+
+### BSA-007
+
+- Done in `3fb2cbb`. Evidence references pin commit, blob, path and exact line bytes. Resolution respects scope and emits hashes without excerpts.
+- Ruff, 10 unittest tests and 6 strict OpenSpec changes passed. Changed worktree bytes did not affect resolution. Wrong commit, path, lines, blob/excerpt hash and ID were rejected.
+- Current count after this task is P0 7/22, P1 0/7, P2 0/1. Next is BSA-008, the first host-agent exchange.

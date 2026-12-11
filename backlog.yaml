@@ -153,9 +153,11 @@
         "FR06",
         "NFR04"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 10 unittest tests and 6 strict OpenSpec changes passed. Valid reference resolved independent of worktree edits, with 8 tampering checks and an exclusion check."
+      ],
+      "commit": "3fb2cbb"
     },
     {
       "id": "BSA-008",
