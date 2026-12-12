@@ -50,3 +50,39 @@ Write-Host "Results in $out"
 ```
 
 Exit `0` means the measurement gate passed. Exit `3` means completed scores did not reach the gate, and exit `2` means the evaluation could not finish. Inspect `report.json` for scores and `usage.json` for the request ledger, observed token counts and estimated cost. If the run stopped early, review the ledger before starting another run. Keep predictions and reviews separate from the golden fixtures.
+
+## Reprendre un run interrompu
+
+Depuis le dépôt existant, dans PowerShell, mettez à jour la branche et réinstallez BSA dans le même environnement virtuel. Utilisez le répertoire du run existant, avec son `usage.json` et ses fichiers de prédictions et de revue. Gardez une copie locale de ce dossier avant la reprise. Le modèle épinglé est toujours `gpt-4o-mini-2024-07-18`.
+
+```powershell
+$ErrorActionPreference = 'Stop'
+git switch bsa/implementation
+if ($LASTEXITCODE -ne 0) { throw 'Impossible de sélectionner la branche' }
+git pull --ff-only
+if ($LASTEXITCODE -ne 0) { throw 'Mise à jour impossible' }
+$python = (Resolve-Path '.venv\Scripts\python.exe').Path
+& $python -m pip install .
+if ($LASTEXITCODE -ne 0) { throw 'Réinstallation de BSA impossible' }
+$openspec = (Resolve-Path '.venv\node_modules\.bin\openspec.cmd').Path
+$out = (Resolve-Path 'runs\bsa-020-blind-20261212-103600').Path
+
+$secret = Read-Host 'Clé API OpenAI' -AsSecureString
+$pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
+try {
+    $env:OPENAI_API_KEY = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
+    & $python -m scripts.evaluate_blind --resume --out $out --openspec $openspec
+    $result = $LASTEXITCODE
+} finally {
+    Remove-Item Env:OPENAI_API_KEY -ErrorAction SilentlyContinue
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($pointer)
+    $secret.Dispose()
+}
+Write-Host "Code de sortie $result"
+```
+
+Le lanceur vérifie les empreintes des requêtes et réponses, les preuves Git et le contexte d’évaluation. Les réponses déjà enregistrées sont réutilisées. Avec six extractions et deux revues en cache, la reprise appelle uniquement le correcteur de la revue B et les revues manquantes. Chaque revue invalide a droit à une seule correction ciblée. Le plafond de campagne est de 18 requêtes, réservations historiques comprises, soit 0,389844 USD aux [tarifs documentés](bsa-020-evaluation.md#commands). Une réservation interrompue sans réponse vérifiable bloque la reprise de cet appel afin d’éviter une facturation en double.
+
+La revue d’origine reste disponible dans `1-b-review.json`. Consultez `1-b-review-diagnostics.json` pour identifier la prédiction et la violation, puis `1-b-review-repair.json` pour voir la décision indépendante de correction. La copie finale de notation n’attribue jamais un identifiant sans décision de revue valide et preuve compatible. Toutes les prédictions d’origine restent dans le dénominateur.
+
+Un code `2` signale un problème technique ou de protocole. Un code `3` signale un résultat mesuré sous le seuil. Si l’essai aboutit, `report.json` donne le rappel par fixture et répétition, dont celui de B en répétition 1, ainsi que les scores agrégés. Le code de sortie conserve les critères agrégés existants.
