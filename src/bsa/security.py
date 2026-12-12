@@ -4,6 +4,7 @@ import json
 import re
 
 from bsa.artifacts import ArtifactError
+from bsa.snapshot import nonsymlink_path
 
 SECRET_MARKERS = re.compile(
     r"(?i)(?:BSA_SYNTHETIC_TOKEN_[A-Z0-9_]+|-----BEGIN [^-\r\n]*PRIVATE KEY-----"
@@ -32,7 +33,8 @@ def require_screened(value):
 
 
 def read_host_payload(path):
-    if not path.is_file() or path.is_symlink():
+    path = nonsymlink_path(path)
+    if not path.is_file():
         raise ArtifactError("Expected a regular host result file")
     with path.open("rb") as handle:
         raw = handle.read(MAX_RESULT_BYTES + 1)

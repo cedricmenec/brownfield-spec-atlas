@@ -35,7 +35,7 @@ def digest(root):
 def evaluate(fixture, prepared, openspec):
     filename, rows = prepared
     with tempfile.TemporaryDirectory(prefix="bsa-eval-") as directory:
-        root = Path(directory)
+        root = Path(directory).resolve()
         source = fixture_snapshot(root, fixture)
         before = digest(source)
         started = time.perf_counter()

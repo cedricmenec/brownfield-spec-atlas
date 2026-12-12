@@ -6,23 +6,42 @@ permissions:
   contents: read
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.12', '3.13', '3.14']
+    runs-on: ${{ matrix.os }}
+    env:
+      OPENSPEC_TELEMETRY: '0'
+      PYTHONUTF8: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python }}
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
       - run: python -m pip install . ruff==0.17.7
       - run: python -m ruff check .
-      - run: npx --yes --package=@fission-ai/openspec@2.4.0 -- openspec validate --all --strict
-        env:
-          OPENSPEC_TELEMETRY: '0'
-      - run: python -m compileall -q src tests
-      - run: >-
-          npx --yes --package=@fission-ai/openspec@2.4.0
-          -c 'BSA_OPENSPEC="$(command -v openspec)" python -m unittest discover -s tests -v'
-        env:
-          OPENSPEC_TELEMETRY: '0'
+      - run: python -m compileall -q src tests scripts
+      - run: npm install --prefix .bsa-ci-tools --no-audit --no-fund @fission-ai/openspec@2.4.0
+      - name: Validate OpenSpec and run Python tests on Unix
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          export BSA_OPENSPEC="$PWD/.bsa-ci-tools/node_modules/.bin/openspec"
+          "$BSA_OPENSPEC" validate --all --strict
+          python -m unittest discover -s tests -v
+          python -m scripts.evaluate_blind --help
+      - name: Validate OpenSpec and run Python tests in PowerShell
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:BSA_OPENSPEC = Join-Path $PWD '.bsa-ci-tools\node_modules\.bin\openspec.cmd'
+          & $env:BSA_OPENSPEC validate --all --strict
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m unittest discover -s tests -v
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m scripts.evaluate_blind --help

@@ -1,12 +1,10 @@
 """Track local work quotas without inferring host cost."""
 
-import fcntl
 import json
-import os
 import time
-from contextlib import contextmanager
 
 from bsa.artifacts import ArtifactError
+from bsa.locking import run_lock
 from bsa.output import write_json
 from bsa.snapshot import nonsymlink_path
 
@@ -16,16 +14,6 @@ DEFAULT_MAX_SECONDS = 3600
 
 class BudgetExhausted(ArtifactError):
     """The local budget cannot allow another attempt."""
-
-
-@contextmanager
-def _lock(target):
-    descriptor = os.open(
-        target / ".usage.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600,
-    )
-    with os.fdopen(descriptor, "rb") as handle:
-        fcntl.flock(handle, fcntl.LOCK_EX)
-        yield
 
 
 def _usage(target):
@@ -43,7 +31,7 @@ def _usage(target):
 def configure_budget(target, submissions, seconds, require_cost):
     if submissions < 1 or seconds < 1:
         raise ArtifactError("Budget limits must be positive")
-    with _lock(target):
+    with run_lock(target / ".usage.lock"):
         path, usage = _usage(target)
         if path.exists():
             raise ArtifactError("Budget is fixed once the run ledger exists")
@@ -55,7 +43,7 @@ def configure_budget(target, submissions, seconds, require_cost):
 
 
 def reserve_submission(target, task_id):
-    with _lock(target):
+    with run_lock(target / ".usage.lock"):
         path, usage = _usage(target)
         limits = usage["limits"]
         attempts = usage["attempts"].get(task_id, 0)
@@ -81,5 +69,6 @@ def reserve_submission(target, task_id):
 
 
 def usage_report(target):
-    _, usage = _usage(target)
-    return usage
+    with run_lock(target / ".usage.lock"):
+        _, usage = _usage(target)
+        return usage

@@ -36,8 +36,8 @@ class BlindEvaluationTests(unittest.TestCase):
         client = FakeExternalAPI()
         with tempfile.TemporaryDirectory() as folder:
             with patch.object(bench, "read_json", wraps=bench.read_json) as read:
-                result = bench.evaluate(Path(folder), client)
-            self.assertEqual(len(list(Path(folder).glob("*-predictions.json"))), 6)
+                result = bench.evaluate(Path(folder).resolve(), client)
+            self.assertEqual(len(list(Path(folder).resolve().glob("*-predictions.json"))), 6)
         self.assertEqual(client.phases, ["extract"] * 6 + ["review"] * 6)
         self.assertEqual(read.call_count, 12)
         self.assertFalse(result["passed_measurement_gate"])
@@ -63,7 +63,7 @@ class BlindEvaluationTests(unittest.TestCase):
     @unittest.skipUnless(os.environ.get("BSA_OPENSPEC"), "Pinned OpenSpec CLI not configured")
     def test_scored_matches_pass_the_real_candidate_validator(self):
         with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
+            root = Path(folder).resolve()
             _, resolver, summary, ledger, _, manifest = bench.collect_source(root, "a")
             predictions = bench.freeze_predictions({"scenarios": [{
                 "path": "invitations.ts", "start_line": 12, "end_line": 12,

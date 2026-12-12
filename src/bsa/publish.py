@@ -1,8 +1,6 @@
 """Stage, validate and publish reviewed candidate files."""
 
 import json
-import os
-import shutil
 import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -11,14 +9,11 @@ from bsa.artifacts import ArtifactError
 from bsa.audit import audit_requirements
 from bsa.budget import usage_report
 from bsa.evidence import EvidenceResolver
+from bsa.openspec import require_validator, run_validator
 from bsa.output import write_json
 from bsa.render import inline, render_candidates
 from bsa.security import require_screened
-from bsa.snapshot import nonsymlink_path, read_run
-
-
-class ValidatorUnavailable(ValueError):
-    """The pinned OpenSpec validator is unavailable."""
+from bsa.snapshot import is_redirected, nonsymlink_path, read_run
 
 
 def _load(target, file):
@@ -32,23 +27,9 @@ def _markdown(root, name, heading, lines):
 
 
 def _validate_openspec(root, executable):
-    command = shutil.which(executable)
-    if command is None:
-        raise ValidatorUnavailable("Install OpenSpec 2.4.0 or pass --openspec")
+    command = require_validator(executable)
     try:
-        version = subprocess.run(
-            [command, "--version"], capture_output=True, text=True, check=True, timeout=30,
-            env=os.environ | {"OPENSPEC_TELEMETRY": "0"},
-        )
-    except (OSError, subprocess.SubprocessError) as error:
-        raise ValidatorUnavailable("OpenSpec version check failed") from error
-    if version.stdout.strip() != "2.4.0":
-        raise ValidatorUnavailable("OpenSpec 2.4.0 is required")
-    try:
-        subprocess.run(
-            [command, "validate", "--specs", "--strict"], cwd=root, capture_output=True,
-            check=True, timeout=30, env=os.environ | {"OPENSPEC_TELEMETRY": "0"},
-        )
+        run_validator(command, "validate", "--specs", "--strict", cwd=root)
     except (OSError, subprocess.SubprocessError) as error:
         raise ArtifactError("Generated candidate did not pass strict OpenSpec validation") from error
 
@@ -56,7 +37,7 @@ def _validate_openspec(root, executable):
 def publish(run, openspec):
     target, source, manifest = read_run(run)
     destination = target / "candidate"
-    if destination.exists() or destination.is_symlink():
+    if destination.exists() or is_redirected(destination):
         raise ArtifactError("Candidate destination already exists")
     extracted = _load(target, "extraction.json")
     saved_audit = _load(target, "audit.json")
@@ -144,7 +125,7 @@ def publish(run, openspec):
         }
         write_json(root / "report.json", report)
         _validate_openspec(root, openspec)
-        if destination.exists() or destination.is_symlink():
+        if destination.exists() or is_redirected(destination):
             raise ArtifactError("Candidate destination already exists")
         root.rename(destination)
     return report

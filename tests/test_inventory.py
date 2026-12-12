@@ -22,7 +22,7 @@ class InventoryTests(unittest.TestCase):
             ("b", ["orders.py", "contradictory_contract.py"], (2, 0)),
         ):
             with self.subTest(fixture=fixture), tempfile.TemporaryDirectory() as folder:
-                root = Path(folder)
+                root = Path(folder).resolve()
                 source = root / "source"
                 source.mkdir()
                 for name in names:

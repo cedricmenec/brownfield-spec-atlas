@@ -1,11 +1,11 @@
 import os
-import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 
 from test_artifacts import valid_bundle
 
+from bsa.openspec import require_validator, run_validator
 from bsa.render import render_candidates
 
 
@@ -32,17 +32,11 @@ class RenderTests(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get("BSA_OPENSPEC"), "Pinned OpenSpec CLI not configured")
     def test_pinned_cli_validates_generated_spec(self):
-        command = os.environ["BSA_OPENSPEC"]
-        check = subprocess.run([command, "--version"], check=True, capture_output=True, text=True)
-        self.assertEqual(check.stdout.strip(), "2.4.0")
+        command = require_validator(os.environ["BSA_OPENSPEC"])
         with tempfile.TemporaryDirectory() as root:
             spec = Path(root) / "openspec" / "specs" / "cap-demo" / "spec.md"
             spec.parent.mkdir(parents=True)
             spec.write_text(render_candidates(self.candidate_bundle())["cap-demo"], encoding="utf-8")
-            check = subprocess.run(
-                [command, "validate", "--specs", "--strict"],
-                check=False, cwd=root, capture_output=True, text=True,
-                env=os.environ | {"OPENSPEC_TELEMETRY": "0"},
-            )
+            check = run_validator(command, "validate", "--specs", "--strict", cwd=root, check=False)
             self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
             self.assertIn("spec/cap-demo", check.stdout + check.stderr)

@@ -6,7 +6,6 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import tempfile
 import time
 import urllib.error
@@ -20,6 +19,7 @@ from bsa.domain import build_domain_map
 from bsa.evidence import EvidenceResolver
 from bsa.extraction import extract_requirements
 from bsa.inventory import inventory, read_text_blob
+from bsa.openspec import ValidatorUnavailable, require_validator
 from bsa.output import write_json
 from bsa.publish import publish
 from bsa.security import require_screened
@@ -321,7 +321,7 @@ def evaluate(destination, client, openspec="openspec"):
         for repeat in range(1, REPEATS + 1):
             for fixture in FIXTURES:
                 name = f"{repeat}-{fixture}"
-                folder = Path(work) / name
+                folder = Path(work).resolve() / name
                 folder.mkdir()
                 packet, resolver, summary, ledger, baseline, manifest = collect_source(
                     folder, fixture,
@@ -393,24 +393,16 @@ def main():
         parser.error("OPENAI_API_KEY must be configured securely")
     if MAX_CALLS * CALL_RESERVE > RUN_CAP:
         parser.error("Configured reservation exceeds the authorized ceiling")
-    validator = shutil.which(args.openspec)
-    if validator is None:
-        parser.error("OpenSpec 2.4.0 is required")
     try:
-        version = subprocess.run(
-            [validator, "--version"], check=True, capture_output=True, text=True, timeout=15,
-            env=os.environ | {"OPENSPEC_TELEMETRY": "0", "OPENAI_API_KEY": ""},
-        )
-    except (OSError, subprocess.SubprocessError):
-        parser.error("Could not check the OpenSpec version")
-    if version.stdout.strip() != "2.4.0":
-        parser.error("OpenSpec 2.4.0 is required")
+        require_validator(args.openspec)
+    except ValidatorUnavailable as error:
+        parser.error(str(error))
     args.out.mkdir(mode=0o700)
     # The key remains in the HTTP client. Local Git and OpenSpec child processes do not need it.
     os.environ.pop("OPENAI_API_KEY", None)
     client = MeteredAPI(secret, args.out / "usage.json")
     try:
-        report = evaluate(args.out, client, validator)
+        report = evaluate(args.out, client, args.openspec)
     except (OSError, ValueError, KeyError, TypeError, EvaluationError) as error:
         # Never echo third-party bodies, prompts or raw exception records.
         if isinstance(error, EvaluationError):

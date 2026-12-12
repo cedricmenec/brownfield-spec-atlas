@@ -37,7 +37,7 @@ class ExtractionTests(unittest.TestCase):
     def test_structured_fixture_comparison(self):
         for fixture, (filename, rows) in OBSERVATIONS.items():
             with tempfile.TemporaryDirectory() as folder, self.subTest(fixture=fixture):
-                source = Path(folder) / "source"
+                source = Path(folder).resolve() / "source"
                 source.mkdir()
                 (source / filename).write_bytes((ROOT / "fixtures" / fixture / filename).read_bytes())
                 if fixture == "b":
@@ -48,7 +48,7 @@ class ExtractionTests(unittest.TestCase):
                 subprocess.run(["git", "-C", source, "-c", "user.name=BSA", "-c",
                                 "user.email=bsa@example.invalid", "commit", "-qm", "Synthetic"],
                                check=True)
-                manifest = initialize(source, "HEAD", Path(folder) / "run", [])
+                manifest = initialize(source, "HEAD", Path(folder).resolve() / "run", [])
                 domain = {"source_commit": manifest["source_commit"], "capabilities": [{"id": "cap"}]}
                 responses = [{
                     "capability_id": "cap", "title": title, "behavior": title,

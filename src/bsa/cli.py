@@ -14,19 +14,19 @@ from bsa.domain import build_domain_map
 from bsa.evidence import EvidenceResolver
 from bsa.extraction import extract_requirements
 from bsa.inventory import inventory
+from bsa.openspec import ValidatorUnavailable
 from bsa.output import write_json
-from bsa.publish import ValidatorUnavailable, publish
+from bsa.publish import publish
 from bsa.recon import recognize
 from bsa.security import read_host_payload
-from bsa.snapshot import SnapshotError, nonsymlink_path, read_run, snapshot
+from bsa.snapshot import SnapshotError, ensure_disjoint, nonsymlink_path, read_run, snapshot
 from bsa.workflow import next_task, submit, validate_run
 
 
 def initialize(repo, ref, out, exclusions):
     source, commit = snapshot(repo, ref)
     target = nonsymlink_path(out)
-    if target.is_relative_to(source) or source.is_relative_to(target):
-        raise SnapshotError("Source and run directories must be disjoint")
+    ensure_disjoint(source, target)
     exclusions = sorted(set(exclusions))
     repo_id = stable_id("repo", str(source))
     manifest = {
@@ -43,7 +43,7 @@ def initialize(repo, ref, out, exclusions):
     })
 
     config = {"source": str(source), "manifest": manifest}
-    config_path = target / "run.json"
+    config_path = nonsymlink_path(target / "run.json")
     try:
         target.mkdir(mode=0o700)
     except FileExistsError:

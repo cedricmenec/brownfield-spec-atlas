@@ -2,6 +2,7 @@
 
 import json
 import os
+import stat
 import subprocess
 from pathlib import Path
 
@@ -12,11 +13,36 @@ class SnapshotError(ValueError):
     """The source or output is unsuitable for an isolated snapshot."""
 
 
+def is_redirected(path):
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return False
+    return stat.S_ISLNK(info.st_mode) or bool(
+        getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+    )
+
+
 def nonsymlink_path(raw):
     path = Path(raw).absolute()
-    if ".." in path.parts or any(p.is_symlink() for p in (path, *path.parents)):
-        raise SnapshotError("Paths with parent traversal or symlinks are unsupported")
+    if os.name == "nt" and (
+        path.drive.replace(chr(92), "/").startswith(("//?/", "//./"))
+        or any(":" in part or part.endswith((" ", ".")) for part in path.parts[1:])
+    ):
+        raise SnapshotError("Windows device paths, streams and path aliases are unsupported")
+    if ".." in path.parts or any(is_redirected(p) for p in (path, *path.parents)):
+        raise SnapshotError("Paths with parent traversal, symlinks or reparse points are unsupported")
     return path
+
+
+def ensure_disjoint(source, target):
+    for child, parent in ((source, target), (target, source)):
+        if child.is_relative_to(parent):
+            raise SnapshotError("Source and run directories must be disjoint")
+        if parent.exists() and any(
+            part.exists() and part.samefile(parent) for part in (child, *child.parents)
+        ):
+            raise SnapshotError("Source and run directories must be disjoint")
 
 
 def git_read(root, *args):
@@ -41,13 +67,13 @@ def git_read(root, *args):
 
 def snapshot(root, ref):
     root = nonsymlink_path(root)
-    metadata = root / ".git"
-    if metadata.is_symlink() or not metadata.is_dir():
+    metadata = nonsymlink_path(root / ".git")
+    if not metadata.is_dir():
         raise SnapshotError("Expected an ordinary Git repository root with local metadata")
     if (metadata / "commondir").exists() or (metadata / "objects" / "info" / "alternates").exists():
         raise SnapshotError("Shared Git object storage is unsupported")
     result = git_read(root, "rev-parse", "--show-toplevel")
-    if os.fsdecode(result.removesuffix(b"\n")) != str(root):
+    if Path(os.fsdecode(result.removesuffix(b"\n"))) != root:
         raise SnapshotError("Git repository root mismatch")
     commit = git_read(root, "rev-parse", "--verify", "--end-of-options", ref + "^{commit}")
     return root, commit.decode("ascii").strip()
@@ -68,8 +94,7 @@ def read_run(run_path):
     source, commit = snapshot(config["source"], manifest["source_commit"])
     if commit != manifest["source_commit"]:
         raise SnapshotError("Run commit mismatch")
-    if target.is_relative_to(source) or source.is_relative_to(target):
-        raise SnapshotError("Source and run directories must be disjoint")
+    ensure_disjoint(source, target)
     if canonical_hash({
         "source": str(source), "exclusions": manifest["exclusions"],
     }) != manifest["config_hash"]:

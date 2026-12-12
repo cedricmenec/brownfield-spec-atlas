@@ -23,9 +23,12 @@ def fixture_snapshot(root, fixture):
         if not path.is_file() or path.is_symlink():
             raise ValueError(f"Expected a regular fixture file: {name}")
         (source / name).write_bytes(path.read_bytes())
-    git = ["git", "-C", str(source), "-c", "core.hooksPath=/dev/null"]
-    subprocess.run([*git, "init", "-q"], check=True)
-    subprocess.run([*git, "add", "."], check=True)
+    hooks = root / "disabled-git-hooks"
+    hooks.mkdir()
+    git = ["git", "-C", str(source), "-c", f"core.hooksPath={hooks}",
+           "-c", "core.autocrlf=false"]
+    subprocess.run([*git, "init", "-q", "--template="], check=True)
+    subprocess.run([*git, "add", "--force", "--", *FIXTURE_FILES[fixture]], check=True)
     subprocess.run([
         *git, "-c", "user.name=BSA", "-c", "user.email=bsa@example.invalid",
         "commit", "-qm", "Synthetic fixture",
