@@ -1,0 +1,53 @@
+{
+  "requirements": [
+    {
+      "id": "F-H-01",
+      "scenario": "before opening",
+      "http_status": 425,
+      "evidence": {
+        "path": "reservations.py",
+        "lines": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "F-H-02",
+      "scenario": "invalid group size",
+      "http_status": 400,
+      "evidence": {
+        "path": "reservations.py",
+        "lines": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F-H-03",
+      "scenario": "exceeds remaining capacity",
+      "http_status": 409,
+      "evidence": {
+        "path": "reservations.py",
+        "lines": [
+          6,
+          7
+        ]
+      }
+    },
+    {
+      "id": "F-H-04",
+      "scenario": "capacity available",
+      "http_status": 201,
+      "evidence": {
+        "path": "reservations.py",
+        "lines": [
+          8,
+          8
+        ]
+      }
+    }
+  ],
+  "negative_cases": []
+}

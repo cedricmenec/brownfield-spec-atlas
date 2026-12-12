@@ -17,9 +17,11 @@
         "NFR07",
         "FR12"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "GitHub Actions 48897688877: Ruff, strict OpenSpec 2.4.0, compileall and 3 unittest checks passed; tracked file review found no target repo or keys."
+      ],
+      "commit": "319a1f8"
     },
     {
       "id": "BSA-002",
@@ -37,9 +39,11 @@
         "FR05",
         "NFR06"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 4 unittest tests and 2 strict OpenSpec changes passed; corpus validator checked 16 golden scenarios, source line ranges and 3 negative cases."
+      ],
+      "commit": "f3eba67"
     },
     {
       "id": "BSA-003",
@@ -58,9 +62,11 @@
         "G6",
         "ADR04"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "docs/benchmarks/bsa-003-reuse.md: static init/analyze passed on both fixtures; full generation, B and C limitations recorded with tested fallback decision in ADR-004."
+      ],
+      "commit": "73cfc1d"
     },
     {
       "id": "BSA-004",
@@ -79,9 +85,11 @@
         "FR07",
         "NFR04"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Installed-package tests: 6 unittest tests passed including 9 invalid record mutations; Ruff and 3 strict OpenSpec changes passed."
+      ],
+      "commit": "ac891f7"
     },
     {
       "id": "BSA-005",
@@ -99,9 +107,11 @@
         "FR01",
         "NFR01"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "bsa init on synthetic A succeeded; 8 tests, Ruff and 4 strict OpenSpec changes passed. Tests reject invalid ref, overlap and symlink; entire source file tree unchanged."
+      ],
+      "commit": "7376fad"
     },
     {
       "id": "BSA-006",
@@ -120,9 +130,11 @@
         "NFR01",
         "NFR02"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 9 tests and 5 strict OpenSpec changes passed. A: 1 eligible and 1 excluded before blob read; B: 2 eligible and 0 excluded. Integration verified both persisted ledgers."
+      ],
+      "commit": "1755abe"
     },
     {
       "id": "BSA-007",
@@ -141,9 +153,11 @@
         "FR06",
         "NFR04"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 10 unittest tests and 6 strict OpenSpec changes passed. Valid reference resolved independent of worktree edits, with 8 tampering checks and an exclusion check."
+      ],
+      "commit": "3fb2cbb"
     },
     {
       "id": "BSA-008",
@@ -163,9 +177,11 @@
         "FR06",
         "FR12"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 11 unittest tests and 7 strict OpenSpec changes passed. Simulated next/submit/validate accepted one observed claim, rejected invalid/duplicate submission and left source intact."
+      ],
+      "commit": "b5ae92e"
     },
     {
       "id": "BSA-009",
@@ -183,9 +199,11 @@
         "FR07",
         "FR09"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 13 unittest tests and 8 strict product changes passed. The pinned OpenSpec 2.4.0 CLI passed a generated candidate in a fresh temporary tree. Inferred, unknown and contradicted claims were excluded."
+      ],
+      "commit": "3382765"
     },
     {
       "id": "BSA-010",
@@ -205,9 +223,11 @@
         "FR02",
         "FR03"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 13 unittest tests and 9 strict OpenSpec changes passed. Both fixtures emitted the expected language, declaration and explicit partial Git/text coverage."
+      ],
+      "commit": "2cc5e16"
     },
     {
       "id": "BSA-011",
@@ -225,9 +245,11 @@
         "FR03",
         "FR06"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 13 unittest tests and 10 strict OpenSpec changes passed. Both reference architectures resolved every interface evidence ID, produced Mermaid component views and declared unknown deployment."
+      ],
+      "commit": "63fec18"
     },
     {
       "id": "BSA-012",
@@ -244,9 +266,11 @@
       "requirements": [
         "FR04"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 13 unittest tests and 11 strict OpenSpec changes passed. The two host proposals aligned with the tenant invitation and order lifecycle fixture domains, resolved anchors and preserved hypothesis status."
+      ],
+      "commit": "2d76e0c"
     },
     {
       "id": "BSA-013",
@@ -266,9 +290,11 @@
         "FR05",
         "FR06"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 14 unittest tests and 12 strict OpenSpec changes passed. Prepared fixture inputs preserved all 12 A/B golden scenario anchors and outcomes, including critical errors and alternate paths. This contract check does not measure miner quality."
+      ],
+      "commit": "941a6de"
     },
     {
       "id": "BSA-014",
@@ -287,9 +313,11 @@
         "FR07",
         "FR08"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 14 unittest tests and 13 strict OpenSpec changes passed. Tests excluded an obsolete comment and a contradictory static test, preserved the counterexample, and rejected an altered excerpt hash."
+      ],
+      "commit": "b3ad71d"
     },
     {
       "id": "BSA-015",
@@ -312,9 +340,11 @@
         "FR09",
         "FR11"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 15 unittest tests and 14 strict OpenSpec changes passed. The CLI integration generated a candidate accepted by OpenSpec 2.4.0, resolved its evidence index link, refused overwrite and preserved source."
+      ],
+      "commit": "ffe3947"
     },
     {
       "id": "BSA-016",
@@ -334,9 +364,11 @@
         "NFR04",
         "NFR05"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 16 unittest tests and 15 strict OpenSpec changes passed. An injected interruption left the task pending; after a valid submission it was skipped, and a modified input hash failed closed."
+      ],
+      "commit": "4f58eb8"
     },
     {
       "id": "BSA-017",
@@ -356,9 +388,11 @@
         "NFR02",
         "NFR08"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 17 unittest tests and 16 strict OpenSpec changes passed. The adversarial test exercised a synthetic inline secret, oversized blob, symlink, traversal and an inert source instruction. The canary did not enter logs or artifacts."
+      ],
+      "commit": "080390b"
     },
     {
       "id": "BSA-018",
@@ -376,9 +410,11 @@
         "FR11",
         "NFR03"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 19 unittest tests and 17 strict OpenSpec changes passed. Tests exercised the known submission cap, one retry, and a conservative stop with cost reported null."
+      ],
+      "commit": "cee8299"
     },
     {
       "id": "BSA-019",
@@ -399,9 +435,11 @@
         "FR12",
         "NFR07"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "The official skills-ref validator at 83021e2be457a9b6679148719c1f6074f0ad975e accepted the skill. The provider-free demo exported one validated candidate; Ruff, 19 tests and 18 strict product changes passed."
+      ],
+      "commit": "1eadd12"
     },
     {
       "id": "BSA-020",
@@ -420,9 +458,14 @@
         "NFR06",
         "G5"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "blocked",
+      "evidence": [
+        "docs/benchmarks/bsa-020-evaluation.md and benchmarks/replay-results.json: 9 prepared replays passed OpenSpec and preserved source; lexical baseline and raw measures recorded.",
+        "Independent ChatGPT-authenticated Codex CLI trial stopped at app-server initialization with read-only filesystem. Auto-review rejected escalation over possible external API costs without explicit authorization.",
+        "2026-12-12: Codex startup probe succeeds via approved wrapper; OpenAI API CONNECT returns 403 in both sandbox and wrapper, no API binding. Local blind runner with two repeats, independent review and offline acceptance tests delivered.",
+        "User-reported independent Windows reference: 26/31 precision (83.87%, below 90%) and 26/32 recall (81.25%), OpenSpec 6/6, 13 calls at USD 0.004938 estimated. Blocked on measured precision. See docs/benchmarks/bsa-020-reference-windows.md."
+      ],
+      "commit": "b95193b"
     },
     {
       "id": "BSA-021",
