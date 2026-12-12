@@ -47,7 +47,7 @@ class BlindEvaluationTests(unittest.TestCase):
         self.assertTrue(all(trial["with_status"] == trial["tracked"] for trial in result["trials"]))
 
     def test_budget_reservation_and_wrong_anchor(self):
-        self.assertLessEqual(bench.MAX_CALLS * bench.CALL_RESERVE, bench.RUN_CAP)
+        self.assertLessEqual(bench.DEFAULT_CAMPAIGN.reservation(bench.TRIALS), bench.MAX_BUDGET)
         gold = {"requirements": [{
             "id": "G1", "http_status": 403, "evidence": {"path": "a.py", "lines": [6, 8]},
         }]}
@@ -107,7 +107,7 @@ class FakeTransport:
         self.payloads.append(payload)
         value = self.respond(payload)
         body = json.dumps({
-            "model": bench.MODEL, "usage": {"prompt_tokens": 10, "completion_tokens": 10},
+            "model": payload["model"], "usage": {"prompt_tokens": 10, "completion_tokens": 10},
             "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(value)}}],
         }).encode()
         response = io.BytesIO(body)
@@ -121,8 +121,8 @@ def seed_legacy(destination):
     def add(phase, fixture, repeat, instruction, packet, response):
         records.append({
             "phase": phase, "fixture": fixture, "repeat": repeat, "status": "complete",
-            "model": bench.MODEL, "input_tokens": 10, "output_tokens": 10,
-            "estimated_microusd": 8, "reserved_microusd": bench.CALL_RESERVE,
+            "model": bench.REFERENCE, "input_tokens": 10, "output_tokens": 10,
+            "estimated_microusd": 8, "reserved_microusd": bench.DEFAULT_CAMPAIGN.extractor.reservation,
             "request_sha256": bench.json_digest(bench.request_payload(instruction, packet)),
             "response_sha256": bench.json_digest(response),
         })
@@ -254,7 +254,7 @@ class ReviewRecoveryTests(unittest.TestCase):
             ):
                 bench.evaluate(folder, client)
             self.assertEqual(len(client.calls), 9)
-            self.assertEqual(transport.payloads[0]["model"], bench.MODEL)
+            self.assertEqual(transport.payloads[0]["model"], bench.REFERENCE)
             diagnostics = bench.read_json(folder / "1-b-repair-diagnostics.json")
             self.assertEqual(diagnostics["issues"][0]["prediction"], 2)
 

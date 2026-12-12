@@ -58,3 +58,5 @@ All extraction requests are stateless and tool-free. They contain only screened 
 Use the [PowerShell checkpoint procedure](bsa-020-windows.md#reprendre-un-run-interrompu) for an interrupted run. Exit 0 means the scored measurement gate passed. Exit 3 means the run completed below the gate. Exit 2 means the run could not complete. The run output contains `report.json`, `usage.json`, frozen predictions and the independent review decisions. The local mock test exercises request separation and scoring only; it provides no measured model precision, recall or cost.
 
 For a native Windows run, follow the [PowerShell procedure](bsa-020-windows.md).
+
+La [campagne Windows de référence et le protocole de comparaison](bsa-020-reference-windows.md) documentent les résultats réels communiqués et les commandes de comparaison hors ligne.

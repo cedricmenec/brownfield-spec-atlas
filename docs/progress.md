@@ -162,3 +162,9 @@ Audited the tracked Python modules, runners and tests for OS-specific imports, o
 - Reproduced the reported B fixture defect with prediction 2 marked `match` and a null golden ID. Strict Structured Outputs plus Python checks now distinguish missing or unknown IDs, duplicated claims or indexes, and evidence failures. A single targeted independent correction is allowed per trial and produces a separate artifact.
 - A deterministic mock replay reconstructed the reported eight-call legacy checkpoint. All six extractions and both reviews were reused and verified. Only the invalid B decision and four pending reviews needed simulated calls. Tests also exercised duplicate and unknown golden references, exhausted correction, altered predictions and interrupted receipt writes.
 - Ran Ruff, the full unittest suite (33 passed), compileall and pinned strict OpenSpec validation. No real API call was made. BSA-020 remains open for measured results. Golden fixtures, thresholds, model and independent extraction remain unchanged.
+
+### BSA-020 · Windows reference and controlled extractor comparison
+
+- Independent reference reported by the user. Exit 3 with precision 26/31 (83.87%) and recall 26/32 (81.25%). OpenSpec 6/6, source integrity and status coverage 100%, 13 API calls and USD 0.004938 estimated. The gate remains blocked on precision.
+- B accounts for the unmatched predictions and golden scenarios. The local raw artifacts are unavailable in Cloud. Offline triage distinguishes the known review protocol error, evidence incompatibilities and cases needing semantic review.
+- Added separate pinned models and rates, preflight reservation, checkpoint configuration and offline comparison. The proposed GPT-4.1 mini extractor keeps the original evaluator, prompts, corpus and gates. Its full reservation is USD 2.813400. The comparison and exact PowerShell steps are in the [benchmark report](benchmarks/bsa-020-reference-windows.md).
