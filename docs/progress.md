@@ -144,3 +144,9 @@
 ## Resume checkpoint
 
 Use branch `bsa/implementation` and [draft PR #33](https://github.com/cedricmenec/brownfield-spec-atlas/pull/33). Read the six repository references, then reproduce the CI checks and review the [requirement coverage](requirements-coverage.md). Preserve golden annotations. Resume BSA-020 with a fresh approved independent evaluator scoped to synthetic fixture excerpts, no golden access for extraction, bounded repetitions and an independent reviewer. Reproduce the provider-free benchmark with `scripts/evaluate.py` and keep replay and independent trial results separate. When the measured MVP gates pass, complete BSA-021, BSA-022 and eligible M5 tasks in dependency order. Do not merge this PR.
+
+### BSA-020 · Budget authorization and local runner
+
+- The user authorized external inference within USD 5. Codex diagnostic with stdin closed pinpointed the protected SQLite state path; startup succeeds through the approved wrapper. Both unauthenticated API connectivity probes returned Cloud CONNECT 403, including the approved probe. No API binding was present. No inference was dispatched.
+- Added a reproducible local runner with two blind repetitions, source-only stateless extraction without tools, frozen hashes, independent review, gold scoring, validated candidates and a 12-call ceiling. The full-context cost reservation at documented rates is USD 0.259896. The new tests use a fake provider and the real pinned OpenSpec validator.
+- Status remains blocked, because blinded precision, recall and model usage have not been measured. Resume using the [local commands](benchmarks/bsa-020-evaluation.md#commands) or an approved runtime with the corresponding endpoint and credential. The downstream MVP gate remains open.

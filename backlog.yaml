@@ -461,7 +461,8 @@
       "status": "blocked",
       "evidence": [
         "docs/benchmarks/bsa-020-evaluation.md and benchmarks/replay-results.json: 9 prepared replays passed OpenSpec and preserved source; lexical baseline and raw measures recorded.",
-        "Independent ChatGPT-authenticated Codex CLI trial stopped at app-server initialization with read-only filesystem. Auto-review rejected escalation over possible external API costs without explicit authorization."
+        "Independent ChatGPT-authenticated Codex CLI trial stopped at app-server initialization with read-only filesystem. Auto-review rejected escalation over possible external API costs without explicit authorization.",
+        "2026-12-12: Codex startup probe succeeds via approved wrapper; OpenAI API CONNECT returns 403 in both sandbox and wrapper, no API binding. Local blind runner with two repeats, independent review and offline acceptance tests delivered."
       ],
       "commit": "b95193b"
     },
