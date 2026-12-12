@@ -589,32 +589,38 @@ def review_trial(destination, client, name, fixture, repeat, packet, predictions
 
 
 class FrozenExtractions:
-    """Read-only access to the completed extraction campaign and its evidence."""
+    """Read-only access to completed extractions and their evidence."""
 
     def __init__(self, path, extractor):
         self.path = nonsymlink_path(path)
-        self.report = read_json(self.path / "report.json")
+        report_path = nonsymlink_path(self.path / "report.json")
+        report = read_json(report_path) if report_path.exists() else None
         self.context = read_json(self.path / "evaluation-context.json")
         config = read_json(self.path / "campaign-config.json")
         campaign = Campaign(
             extractor, MODELS[config["evaluator"]["name"]], config["budget_microusd"],
         )
-        if (config != campaign_details(campaign) or self.report["model"] != extractor.name
-                or self.report["campaign"] != campaign.metadata()):
+        if config != campaign_details(campaign) or (report is not None
+                and (report["model"] != extractor.name or report["campaign"] != campaign.metadata())):
             raise EvaluationError("Source extraction campaign configuration mismatch")
         self.client = MeteredAPI(None, self.path / "usage.json", campaign)
-        if any(record["status"] != "complete" for record in self.client.calls):
-            raise EvaluationError("Source campaign has incomplete request receipts")
-        self.trials = {
-            (row["fixture"], row["repeat"]): row["prediction_sha256"]
-            for row in self.report["trials"]
-        }
         expected = {(fixture, repeat) for fixture in FIXTURES for repeat in range(1, REPEATS + 1)}
-        extracted = {key[1:] for key in self.client.records if key[0] == "extract"}
-        if self.trials.keys() != expected or len(self.report["trials"]) != TRIALS or extracted != expected:
+        extracted = {key[1:] for key, record in self.client.records.items()
+                     if key[0] == "extract" and record["status"] == "complete"}
+        if extracted != expected:
             raise EvaluationError("Source campaign must contain all six completed extractions")
+        self.trials = {
+            (fixture, repeat): json_digest(read_json(self.path / f"{repeat}-{fixture}-predictions.json"))
+            for fixture, repeat in sorted(expected)
+        }
+        if report is not None:
+            reported = {(row["fixture"], row["repeat"]): row["prediction_sha256"]
+                        for row in report["trials"]}
+            if self.trials != reported or len(report["trials"]) != TRIALS:
+                raise EvaluationError("Source frozen prediction digests differ from the report")
         self.provenance = {
-            "directory": self.path.name, "report_sha256": json_digest(self.report),
+            "directory": self.path.name,
+            **({"report_sha256": json_digest(report)} if report is not None else {}),
             "context_sha256": json_digest(self.context),
             "extraction_receipts": [
                 record for record in self.client.calls if record["phase"] == "extract"
@@ -628,7 +634,7 @@ class FrozenExtractions:
         name = f"{repeat}-{fixture}"
         saved = read_json(self.path / f"{name}-predictions.json")
         if json_digest(saved) != self.trials[fixture, repeat]:
-            raise EvaluationError(f"{name}: source frozen predictions differ from the report")
+            raise EvaluationError(f"{name}: source frozen predictions changed during reuse")
         raw = self.client.request(
             "extract", fixture, repeat, EXTRACT, packet,
             legacy_response={"scenarios": [item["scenario"] for item in saved]},
@@ -785,7 +791,7 @@ def main():
     parser.add_argument("--out", type=Path, help="evaluation directory")
     parser.add_argument("--resume", action="store_true", help="verify and reuse a prior checkpoint")
     parser.add_argument("--openspec", default="openspec")
-    parser.add_argument("--reuse-extractions", type=Path, help="completed source campaign to review only")
+    parser.add_argument("--reuse-extractions", type=Path, help="source campaign containing six frozen extractions")
     parser.add_argument("--extractor-model", choices=MODELS, default=REFERENCE)
     parser.add_argument("--evaluator-model", choices=MODELS, default=REFERENCE)
     parser.add_argument("--max-cost-usd", type=parse_budget, default=MAX_BUDGET)

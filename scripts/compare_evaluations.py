@@ -195,7 +195,8 @@ def compare(baseline, candidate, reevaluation=None):
         current_hashes = {f"{row['repeat']}-{row['fixture']}": row["prediction_sha256"]
                           for row in current["trials"]}
         if (new["extractor"] != review_only["extractor"]
-                or provenance["report_sha256"] != bench.json_digest(prior)
+                or ("report_sha256" in provenance
+                    and provenance["report_sha256"] != bench.json_digest(prior))
                 or provenance["context_sha256"] != bench.json_digest(new_context)
                 or provenance["prediction_sha256"] != hashes or current_hashes != hashes
                 or review_only["stages"]["extract"]["calls"] != 0):

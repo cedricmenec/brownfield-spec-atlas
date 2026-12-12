@@ -83,3 +83,19 @@ class ReevaluationTests(unittest.TestCase):
             with self.assertRaisesRegex(bench.EvaluationError, "context changed: review_instruction"):
                 complete(third, Campaign(MODELS[LUNA], MODELS[LUNA]), source)
             self.assertFalse((third / "usage.json").exists())
+
+    def test_completed_extractions_can_be_reused_before_source_reviews_finish(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work).resolve()
+            second = root / "luna-extractions"
+            third = root / "luna-review"
+            compare_campaign = Campaign(MODELS[LUNA], MODELS[REFERENCE], 1_500_000)
+            complete(second, compare_campaign)
+            (second / "report.json").unlink()
+            usage = second / "usage.json"
+            bench.write_json(usage, [row for row in bench.read_json(usage) if row["phase"] == "extract"])
+            source_before = snapshot(second)
+            source = bench.FrozenExtractions(second, MODELS[LUNA])
+            transport, _ = complete(third, Campaign(MODELS[LUNA], MODELS[LUNA]), source)
+            self.assertEqual(len(transport.payloads), 6)
+            self.assertEqual(source_before, snapshot(second))
