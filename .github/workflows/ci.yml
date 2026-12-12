@@ -21,8 +21,19 @@ jobs:
         env:
           OPENSPEC_TELEMETRY: '0'
       - run: python -m compileall -q src tests
-      - run: >-
-          npx --yes --package=@fission-ai/openspec@2.4.0
-          -c 'BSA_OPENSPEC="$(command -v openspec)" python -m unittest discover -s tests -v'
+      - name: Run unit and integration tests
+        shell: bash
+        run: |
+          set -o pipefail
+          if ! npx --yes --package=@fission-ai/openspec@2.4.0 \
+            -c 'BSA_OPENSPEC="$(command -v openspec)" python -m unittest discover -s tests -v' \
+            2>&1 | tee "$RUNNER_TEMP/bsa-unittest.log"; then
+            grep -E '^(ERROR:|FAIL:|[A-Za-z]+Error:|Traceback|FAILED)' "$RUNNER_TEMP/bsa-unittest.log" |
+              while IFS= read -r line; do
+                line=${line//%/%25}
+                printf '::error::%s\n' "$line"
+              done
+            exit 1
+          fi
         env:
           OPENSPEC_TELEMETRY: '0'
