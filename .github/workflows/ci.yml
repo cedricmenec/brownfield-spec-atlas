@@ -33,7 +33,14 @@ jobs:
         run: |
           export BSA_OPENSPEC="$PWD/.bsa-ci-tools/node_modules/.bin/openspec"
           "$BSA_OPENSPEC" validate --all --strict
-          python -m unittest discover -s tests -v
+          if ! python -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/bsa-tests.log"; then
+            grep -E '^(ERROR:|FAIL:|[A-Za-z]+Error:|FAILED)' "$RUNNER_TEMP/bsa-tests.log" |
+              while IFS= read -r line; do
+                line=${line//%/%25}
+                printf '::error::%s\n' "$line"
+              done
+            exit 1
+          fi
           python -m scripts.evaluate_blind --help
       - name: Validate OpenSpec and run Python tests in PowerShell
         if: runner.os == 'Windows'
@@ -42,6 +49,12 @@ jobs:
           $env:BSA_OPENSPEC = Join-Path $PWD '.bsa-ci-tools\node_modules\.bin\openspec.cmd'
           & $env:BSA_OPENSPEC validate --all --strict
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m unittest discover -s tests -v
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $PSNativeCommandUseErrorActionPreference = $false
+          $log = Join-Path $env:RUNNER_TEMP 'bsa-tests.log'
+          python -m unittest discover -s tests -v 2>&1 | Tee-Object -FilePath $log
+          if ($LASTEXITCODE -ne 0) {
+            Select-String -Path $log -Pattern '^(ERROR:|FAIL:|[A-Za-z]+Error:|FAILED)' |
+              ForEach-Object { Write-Output ("::error::" + $_.Line.Replace('%', '%25')) }
+            exit 1
+          }
           python -m scripts.evaluate_blind --help
