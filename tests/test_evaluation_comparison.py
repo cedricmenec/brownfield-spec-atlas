@@ -6,7 +6,7 @@ from test_blind_evaluation import FakeExternalAPI, FakeTransport, decision
 
 from scripts import compare_evaluations
 from scripts import evaluate_blind as bench
-from scripts.evaluation_models import COMPARATIVE, MODELS, REFERENCE, Campaign
+from scripts.evaluation_models import COMPARATIVE, LUNA, MODELS, REFERENCE, Campaign
 
 
 class CampaignTests(unittest.TestCase):
@@ -30,6 +30,32 @@ class CampaignTests(unittest.TestCase):
             self.assertEqual(client.calls[-1]["estimated_microusd"], 8)
             with self.assertRaises(bench.EvaluationError):
                 bench.MeteredAPI(None, folder / "usage.json", bench.DEFAULT_CAMPAIGN)
+
+    def test_luna_uses_standard_tiers_and_keeps_reference_request_identical(self):
+        model = MODELS[LUNA]
+        self.assertEqual(model.cost(1000, 1000), 600)
+        self.assertEqual(model.cost(272_000, 1_000), 55_150)
+        campaign = Campaign(model, MODELS[REFERENCE], 1_500_000)
+        self.assertEqual(campaign.reservation(bench.TRIALS), 1_384_728)
+        payload = bench.request_payload(bench.EXTRACT, {"files": []}, model=LUNA)
+        self.assertEqual(payload["reasoning_effort"], "none")
+        reference = bench.request_payload(bench.EXTRACT, {"files": []})
+        self.assertEqual({key: value for key, value in payload.items()
+                          if key not in {"reasoning_effort", "model"}},
+                         {key: value for key, value in reference.items() if key != "model"})
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work).resolve()
+            config = bench.campaign_details(campaign)
+            bench.checkpoint_json(folder / "campaign-config.json", config)
+            bench.checkpoint_json(folder / "campaign-config.json", config)
+            client = bench.MeteredAPI("fake", folder / "usage.json", campaign)
+            client.client = FakeTransport(lambda _: {"scenarios": []})
+            client.request("extract", "a", 1, bench.EXTRACT, {"files": []})
+            self.assertEqual(client.calls[0]["model"], LUNA)
+            self.assertEqual(client.calls[0]["estimated_microusd"], 6)
+            resumed = bench.MeteredAPI(None, folder / "usage.json", campaign)
+            self.assertEqual(resumed.request("extract", "a", 1, bench.EXTRACT, {"files": []}),
+                             {"scenarios": []})
 
     def test_refuses_over_budget_before_transport(self):
         campaign = Campaign(MODELS[COMPARATIVE], MODELS[REFERENCE], 100)

@@ -21,11 +21,13 @@ L’analyse hors ligne ci-dessous isole les erreurs de protocole et liste, pour 
 
 ## Campagne comparative
 
-Conserver le modèle évaluateur `gpt-4o-mini-2024-07-18`, les prompts métier, les options d’inférence, les deux répétitions isolées, le corpus et les seuils. Utiliser un dossier neuf avec l’extracteur `gpt-4.1-mini-2025-04-14` pour tester un modèle de génération ultérieure adapté à l’extraction structurée. Son gain sur BSA reste une hypothèse. N’utiliser aucun résultat du holdout pour régler les prompts.
+Conserver le modèle évaluateur `gpt-4o-mini-2024-07-18`, les prompts métier, les deux répétitions isolées, le corpus et les seuils. Utiliser un dossier neuf avec l’extracteur `gpt-6-luna`. Le lanceur conserve la température à 0 et le plafond de 4 096 jetons de sortie. Il envoie `reasoning_effort: none` pour Luna afin de conserver ces réglages. Le gain sur BSA reste à mesurer. Le holdout reste réservé à l’évaluation.
 
-Le snapshot apparaît dans le [SDK officiel OpenAI](https://github.com/openai/openai-python/blob/main/src/openai/types/shared/chat_model.py). Le [catalogue public models.dev](https://github.com/anomalyco/models.dev/blob/dev/providers/openai/models/gpt-4.1-mini.toml) indique la compatibilité Chat Completions, les sorties structurées, un contexte de 1 047 576 jetons, un tarif standard de 0,40 USD par million de jetons d’entrée et 1,60 USD par million en sortie. Il signale aussi une fin de disponibilité annoncée pour le 14 janvier 2027. Le Cloud n’a pas pu ouvrir les pages officielles de [tarifs](https://developers.openai.com/api/docs/pricing) et de [dépréciations](https://developers.openai.com/api/docs/deprecations), ni vérifier l’accès du projet de l’utilisateur. Confirmer ces données avant la campagne et effectuer la requête GET ci-dessous pour vérifier l’accès aux snapshots sans lancer d’inférence. Si le modèle est indisponible, arrêter cette campagne et définir un autre candidat explicitement.
+`gpt-6-luna` figure dans le [SDK officiel OpenAI](https://github.com/openai/openai-python/blob/main/src/openai/types/shared/chat_model.py). Le [catalogue public models.dev pour l’API OpenAI](https://github.com/anomalyco/models.dev/blob/dev/providers/openai/models/gpt-6-luna.toml) indique, par million de jetons, 0,10 USD en entrée et 0,50 USD en sortie au tarif standard, puis 0,20 USD et 0,75 USD au-delà de 272 000 jetons de contexte. Le [catalogue du modèle](https://github.com/anomalyco/models.dev/blob/dev/models/openai/gpt-6-luna.toml) indique 922 000 jetons d’entrée maximum et documente l’utilisation du réglage d’échantillonnage avec l’effort de raisonnement désactivé. Les pages officielles de [Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) et de [tarification](https://developers.openai.com/api/docs/pricing) n’étaient pas accessibles depuis le Cloud. Vérifier les tarifs du projet et l’accès à l’identifiant via la requête GET ci-dessous avant la campagne. L’identifiant API publié est utilisé tel quel. Aucun snapshot daté de Luna n’a été vérifié.
 
-La réservation maximale est de 2,813400 USD, calculée sur le contexte entier de chaque modèle et 4 096 jetons de sortie par appel. Elle inclut six extractions et jusqu’à douze appels au modèle évaluateur, dont au plus six corrections. Le plafond de lancement ci-dessous est de 3 USD. Le ledger applique le tarif du rôle concerné avant l’envoi et estime ensuite la dépense à partir des jetons observés, au tarif standard sans remise de cache. Les deux modèles de référence réservent au total 0,389844 USD avec les mêmes plafonds.
+La réservation maximale de la campagne Luna est de **1,384728 USD** pour six extractions et jusqu’à douze appels à l’évaluateur, dont au plus six corrections. Le plafond de lancement ci-dessous est de **1,50 USD**. Le calcul de réservation utilise le tarif long contexte et la limite d’entrée de Luna. Pour l’estimation facturée, le lanceur applique le tarif standard sans remise de cache et bascule prudemment au tarif long si la somme des jetons observés dépasse 272 000. La campagne utilise l’API standard, sans traitement régional, prioritaire ou Flex. L’estimation reste à rapprocher de la facturation du projet.
+
+La référence avec deux rôles GPT-4o mini réserve 0,389844 USD au maximum. Le candidat précédent GPT-4.1 mini reste sélectionnable et réserve 2,813400 USD lorsqu’il est combiné à l’évaluateur de référence. Ces réservations servent à garantir le plafond. Les coûts observés et la qualité se comparent après le run.
 
 ## Commandes PowerShell
 
@@ -42,19 +44,19 @@ $python = (Resolve-Path '.venv\Scripts\python.exe').Path
 if ($LASTEXITCODE -ne 0) { throw 'Installation de BSA impossible' }
 $openspec = (Resolve-Path '.venv\node_modules\.bin\openspec.cmd').Path
 $reference = (Resolve-Path 'runs\bsa-020-blind-20261212-103600').Path
-$extractor = 'gpt-4.1-mini-2025-04-14'
+$extractor = 'gpt-6-luna'
 $evaluator = 'gpt-4o-mini-2024-07-18'
 
 & $python -m scripts.compare_evaluations --baseline $reference
 if ($LASTEXITCODE -ne 0) { throw 'Analyse de la référence impossible' }
-& $python -m scripts.evaluate_blind --plan --extractor-model $extractor --evaluator-model $evaluator --max-cost-usd 3
+& $python -m scripts.evaluate_blind --plan --extractor-model $extractor --evaluator-model $evaluator --max-cost-usd 1.5
 if ($LASTEXITCODE -ne 0) { throw 'Budget insuffisant' }
 ```
 
 Le bloc suivant vérifie l’accès au projet, puis lance la campagne payante. Consultez la [procédure Windows](bsa-020-windows.md) si l’environnement virtuel et OpenSpec ne sont pas encore installés.
 
 ```powershell
-$out = Join-Path (Resolve-Path runs).Path ("bsa-020-gpt41mini-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$out = Join-Path (Resolve-Path runs).Path ("bsa-020-gpt6luna-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 $secret = Read-Host 'Clé API OpenAI' -AsSecureString
 $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
 try {
@@ -63,7 +65,7 @@ try {
         $metadata = Invoke-RestMethod -Method Get -Uri "https://api.openai.com/v1/models/$model" -Headers @{ Authorization = "Bearer $env:OPENAI_API_KEY" }
         if ($metadata.id -ne $model) { throw "Snapshot inattendu pour $model" }
     }
-    & $python -m scripts.evaluate_blind --out $out --openspec $openspec --extractor-model $extractor --evaluator-model $evaluator --max-cost-usd 3
+    & $python -m scripts.evaluate_blind --out $out --openspec $openspec --extractor-model $extractor --evaluator-model $evaluator --max-cost-usd 1.5
     $result = $LASTEXITCODE
 } finally {
     Remove-Item Env:OPENAI_API_KEY -ErrorAction SilentlyContinue

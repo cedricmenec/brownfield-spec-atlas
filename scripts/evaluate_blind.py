@@ -92,7 +92,7 @@ def verify_usage(record, model):
     counts = record.get("input_tokens"), record.get("output_tokens")
     if (record.get("status") != "complete" or record.get("model") != model.name
         or any(type(value) is not int for value in counts)
-        or not 0 <= counts[0] <= model.context_tokens or not 0 <= counts[1] <= MAX_OUTPUT
+        or not 0 <= counts[0] <= model.input_limit or not 0 <= counts[1] <= MAX_OUTPUT
         or record.get("estimated_microusd") != model.cost(*counts) or not valid_digest(record.get("response_sha256"))):
         raise EvaluationError("Invalid usage receipt")
 
@@ -104,8 +104,10 @@ def request_payload(instruction, packet, schema=None, *, model=REFERENCE):
         response_format = {"type": "json_schema", "json_schema": {
             "name": "bsa_review", "strict": True, "schema": schema,
         }}
+    effort = MODELS[model].reasoning_effort
+    options = {"reasoning_effort": effort} if effort is not None else {}
     return {
-        "model": model, "temperature": 0, "max_completion_tokens": MAX_OUTPUT,
+        **options, "model": model, "temperature": 0, "max_completion_tokens": MAX_OUTPUT,
         "service_tier": "default", "response_format": response_format,
         "messages": [
             {"role": "system", "content": instruction},
@@ -223,7 +225,7 @@ class MeteredAPI:
             output_count = usage.get("completion_tokens")
             if (
                 data.get("model") != model.name or type(input_count) is not int
-                or type(output_count) is not int or not 0 <= input_count <= model.context_tokens
+                or type(output_count) is not int or not 0 <= input_count <= model.input_limit
                 or not 0 <= output_count <= MAX_OUTPUT
             ):
                 raise EvaluationError("Provider model or usage differs from budget assumptions")
