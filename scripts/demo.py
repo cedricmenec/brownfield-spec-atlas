@@ -8,13 +8,21 @@ from pathlib import Path
 from bsa.cli import main as bsa
 
 ROOT = Path(__file__).resolve().parents[1]
+FIXTURE_FILES = {
+    "a": ("invitations.ts", "synthetic-secret.env"),
+    "b": ("contradictory_contract.py", "orders.py"),
+    "holdout": ("reservations.py",),
+}
 
 
 def fixture_snapshot(root, fixture):
     source = root / "source"
     source.mkdir()
-    for path in sorted((ROOT / "tests" / "fixtures" / fixture).iterdir()):
-        (source / path.name).write_bytes(path.read_bytes())
+    for name in FIXTURE_FILES[fixture]:
+        path = ROOT / "tests" / "fixtures" / fixture / name
+        if not path.is_file() or path.is_symlink():
+            raise ValueError(f"Expected a regular fixture file: {name}")
+        (source / name).write_bytes(path.read_bytes())
     git = ["git", "-C", str(source), "-c", "core.hooksPath=/dev/null"]
     subprocess.run([*git, "init", "-q"], check=True)
     subprocess.run([*git, "add", "."], check=True)
