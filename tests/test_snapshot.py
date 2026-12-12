@@ -31,7 +31,10 @@ class SnapshotTests(unittest.TestCase):
         self.out = self.root / "run"
 
     def git(self, *args):
-        return subprocess.check_output(["git", "-C", str(self.source), "-c", "core.autocrlf=false", *args])
+        return subprocess.check_output([
+            "git", "-C", str(self.source), "-c", "core.autocrlf=false",
+            "-c", "maintenance.auto=false", "-c", "gc.auto=0", *args,
+        ])
 
     def test_pins_commit_and_reuses_configuration(self):
         before = {p.relative_to(self.source): p.read_bytes()

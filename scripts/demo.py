@@ -26,7 +26,7 @@ def fixture_snapshot(root, fixture):
     hooks = root / "disabled-git-hooks"
     hooks.mkdir()
     git = ["git", "-C", str(source), "-c", f"core.hooksPath={hooks}",
-           "-c", "core.autocrlf=false"]
+           "-c", "core.autocrlf=false", "-c", "maintenance.auto=false", "-c", "gc.auto=0"]
     subprocess.run([*git, "init", "-q", "--template="], check=True)
     subprocess.run([*git, "add", "--force", "--", *FIXTURE_FILES[fixture]], check=True)
     subprocess.run([

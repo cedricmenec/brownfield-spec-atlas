@@ -58,7 +58,8 @@ def git_read(root, *args):
     )
     try:
         return subprocess.run(
-            ["git", "-C", str(root), *args], env=settings, stdin=subprocess.DEVNULL,
+            ["git", "-C", str(root), "-c", "maintenance.auto=false", "-c", "gc.auto=0", *args],
+            env=settings, stdin=subprocess.DEVNULL,
             capture_output=True, check=True, timeout=30,
         ).stdout
     except (OSError, subprocess.SubprocessError) as error:

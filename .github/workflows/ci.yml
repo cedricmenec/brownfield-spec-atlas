@@ -34,7 +34,7 @@ jobs:
           export BSA_OPENSPEC="$PWD/.bsa-ci-tools/node_modules/.bin/openspec"
           "$BSA_OPENSPEC" validate --all --strict
           if ! python -m unittest discover -s tests -v 2>&1 | tee "$RUNNER_TEMP/bsa-tests.log"; then
-            grep -E '^(ERROR:|FAIL:|[A-Za-z]+Error:|FAILED)' "$RUNNER_TEMP/bsa-tests.log" |
+            grep -E '^(ERROR:|FAIL:|[A-Za-z0-9_.]+Error:|FAILED)' "$RUNNER_TEMP/bsa-tests.log" |
               while IFS= read -r line; do
                 line=${line//%/%25}
                 printf '::error::%s\n' "$line"
@@ -53,7 +53,7 @@ jobs:
           $log = Join-Path $env:RUNNER_TEMP 'bsa-tests.log'
           python -m unittest discover -s tests -v 2>&1 | Tee-Object -FilePath $log
           if ($LASTEXITCODE -ne 0) {
-            Select-String -Path $log -Pattern '^(ERROR:|FAIL:|[A-Za-z]+Error:|FAILED)' |
+            Select-String -Path $log -Pattern '^(ERROR:|FAIL:|[A-Za-z0-9_.]+Error:|FAILED)' |
               ForEach-Object { Write-Output ("::error::" + $_.Line.Replace('%', '%25')) }
             exit 1
           }
