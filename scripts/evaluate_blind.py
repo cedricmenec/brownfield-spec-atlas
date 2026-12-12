@@ -27,7 +27,7 @@ from bsa.openspec import ValidatorUnavailable, require_validator
 from bsa.output import write_json
 from bsa.publish import publish
 from bsa.security import require_screened
-from bsa.snapshot import nonsymlink_path
+from bsa.snapshot import ensure_disjoint, nonsymlink_path
 from scripts.demo import ROOT, fixture_snapshot
 from scripts.evaluation_models import MAX_BUDGET, MAX_OUTPUT, MODELS, REFERENCE, Campaign
 
@@ -120,14 +120,16 @@ MISSING = object()
 
 
 class MeteredAPI:
-    def __init__(self, secret, ledger, campaign=DEFAULT_CAMPAIGN):
+    def __init__(self, secret, ledger, campaign=DEFAULT_CAMPAIGN, *, review_only=False):
         self.campaign = campaign
+        self.review_only = review_only
+        self.call_limit = TRIALS * 2 if review_only else MAX_CALLS
         self.secret = secret
         self.ledger = ledger
         self.calls = read_json(ledger) if ledger.exists() else []
         self.client = urllib.request.build_opener(RefuseRedirect())
         self.records = {}
-        if not isinstance(self.calls, list) or len(self.calls) > MAX_CALLS:
+        if not isinstance(self.calls, list) or len(self.calls) > self.call_limit:
             raise EvaluationError("Invalid request ledger or call ceiling exceeded")
         used = 0
         completed_extractions = set()
@@ -141,7 +143,9 @@ class MeteredAPI:
                 or record["status"] not in ("reserved", "complete")
                 or not valid_digest(record.get("request_sha256"))):
                 raise EvaluationError("Invalid or duplicate request ledger entry")
-            if phase != "extract" and len(completed_extractions) != len(FIXTURES) * REPEATS:
+            if review_only and phase == "extract":
+                raise EvaluationError("Extraction is forbidden in a review-only campaign")
+            if not review_only and phase != "extract" and len(completed_extractions) != TRIALS:
                 raise EvaluationError("Review ledger predates frozen extractions")
             if phase == "review-repair" and ("review", fixture, repeat) not in self.records:
                 raise EvaluationError("Repair ledger is missing its initial review")
@@ -156,6 +160,8 @@ class MeteredAPI:
 
     def request(self, phase, fixture, repeat, instruction, packet, *,
                 schema=None, legacy_payload=None, legacy_response=MISSING):
+        if self.review_only and phase == "extract":
+            raise EvaluationError("Extraction is forbidden in a review-only campaign")
         require_screened(packet)
         model = self.campaign.model(phase)
         payload = request_payload(instruction, packet, schema, model=model.name)
@@ -196,7 +202,7 @@ class MeteredAPI:
         if not self.secret:
             raise EvaluationError(f"{fixture}/{repeat} {phase}: OPENAI_API_KEY needed for a new call")
         reserved = sum(item["reserved_microusd"] for item in self.calls)
-        if len(self.calls) >= MAX_CALLS or reserved + model.reservation > self.campaign.budget_microusd:
+        if len(self.calls) >= self.call_limit or reserved + model.reservation > self.campaign.budget_microusd:
             raise EvaluationError("Call or dollar ceiling exceeded")
         raw = json.dumps(payload).encode()
         if len(raw) > 48_000:
@@ -582,7 +588,63 @@ def review_trial(destination, client, name, fixture, repeat, packet, predictions
     return {"decisions": [row for _, row in sorted((kept | corrected).items())]}, initial["issues"]
 
 
-def evaluate(destination, client, openspec="openspec", campaign=DEFAULT_CAMPAIGN):
+class FrozenExtractions:
+    """Read-only access to the completed extraction campaign and its evidence."""
+
+    def __init__(self, path, extractor):
+        self.path = nonsymlink_path(path)
+        self.report = read_json(self.path / "report.json")
+        self.context = read_json(self.path / "evaluation-context.json")
+        config = read_json(self.path / "campaign-config.json")
+        campaign = Campaign(
+            extractor, MODELS[config["evaluator"]["name"]], config["budget_microusd"],
+        )
+        if (config != campaign_details(campaign) or self.report["model"] != extractor.name
+                or self.report["campaign"] != campaign.metadata()):
+            raise EvaluationError("Source extraction campaign configuration mismatch")
+        self.client = MeteredAPI(None, self.path / "usage.json", campaign)
+        if any(record["status"] != "complete" for record in self.client.calls):
+            raise EvaluationError("Source campaign has incomplete request receipts")
+        self.trials = {
+            (row["fixture"], row["repeat"]): row["prediction_sha256"]
+            for row in self.report["trials"]
+        }
+        expected = {(fixture, repeat) for fixture in FIXTURES for repeat in range(1, REPEATS + 1)}
+        extracted = {key[1:] for key in self.client.records if key[0] == "extract"}
+        if self.trials.keys() != expected or len(self.report["trials"]) != TRIALS or extracted != expected:
+            raise EvaluationError("Source campaign must contain all six completed extractions")
+        self.provenance = {
+            "directory": self.path.name, "report_sha256": json_digest(self.report),
+            "context_sha256": json_digest(self.context),
+            "extraction_receipts": [
+                record for record in self.client.calls if record["phase"] == "extract"
+            ],
+            "prediction_sha256": {
+                f"{repeat}-{fixture}": digest for (fixture, repeat), digest in self.trials.items()
+            },
+        }
+
+    def predictions(self, fixture, repeat, packet, resolver):
+        name = f"{repeat}-{fixture}"
+        saved = read_json(self.path / f"{name}-predictions.json")
+        if json_digest(saved) != self.trials[fixture, repeat]:
+            raise EvaluationError(f"{name}: source frozen predictions differ from the report")
+        raw = self.client.request(
+            "extract", fixture, repeat, EXTRACT, packet,
+            legacy_response={"scenarios": [item["scenario"] for item in saved]},
+        )
+        fresh = freeze_predictions(raw, resolver)
+        rebind_predictions(saved, fresh)
+        return saved, fresh
+
+    def verify_context(self, context):
+        for field in ("protocol", "model", "fixtures", "repeats", "golden", "sources",
+                      "extract_instruction", "review_instruction"):
+            if self.context[field] != context[field]:
+                raise EvaluationError(f"Source campaign comparison context changed: {field}")
+
+
+def evaluate(destination, client, openspec="openspec", campaign=DEFAULT_CAMPAIGN, *, frozen_source=None):
     runs = []
     with tempfile.TemporaryDirectory(prefix="bsa-blind-") as work:
         for repeat in range(1, REPEATS + 1):
@@ -593,19 +655,22 @@ def evaluate(destination, client, openspec="openspec", campaign=DEFAULT_CAMPAIGN
                 packet, resolver, summary, ledger, baseline, manifest = collect_source(folder, fixture)
                 before = source_fingerprint(resolver.source)
                 observation_path = nonsymlink_path(destination / f"{name}-predictions.json")
-                saved = read_json(observation_path) if observation_path.exists() else None
-                legacy = MISSING if saved is None else {
-                    "scenarios": [item["scenario"] for item in saved],
-                }
-                raw = client.request("extract", fixture, repeat, EXTRACT, packet,
-                                     legacy_response=legacy)
-                frozen = freeze_predictions(raw, resolver)
-                if saved is not None:
-                    try:
-                        rebind_predictions(saved, frozen)
-                    except EvaluationError as error:
-                        raise EvaluationError(f"{fixture}/{repeat} extract: {error}") from None
-                original = frozen if saved is None else saved
+                if frozen_source is not None:
+                    original, frozen = frozen_source.predictions(fixture, repeat, packet, resolver)
+                else:
+                    saved = read_json(observation_path) if observation_path.exists() else None
+                    legacy = MISSING if saved is None else {
+                        "scenarios": [item["scenario"] for item in saved],
+                    }
+                    raw = client.request("extract", fixture, repeat, EXTRACT, packet,
+                                         legacy_response=legacy)
+                    frozen = freeze_predictions(raw, resolver)
+                    if saved is not None:
+                        try:
+                            rebind_predictions(saved, frozen)
+                        except EvaluationError as error:
+                            raise EvaluationError(f"{fixture}/{repeat} extract: {error}") from None
+                    original = frozen if saved is None else saved
                 checkpoint_json(observation_path, original)
                 runs.append((name, fixture, repeat, packet, summary, ledger, baseline,
                              json_digest(original), resolver, manifest, folder, before, frozen))
@@ -613,13 +678,18 @@ def evaluate(destination, client, openspec="openspec", campaign=DEFAULT_CAMPAIGN
         trial_scores = []
         golden = {fixture: read_json(ROOT / "tests" / "golden" / f"{fixture}.json")
                   for fixture in FIXTURES}
-        checkpoint_json(destination / "evaluation-context.json", {
+        context = {
             "protocol": 2, "model": campaign.extractor.name, "fixtures": list(FIXTURES), "repeats": REPEATS,
             "call_limit": MAX_CALLS, "reserve_microusd": campaign.evaluator.reservation,
             "extract_instruction": json_digest(EXTRACT), "review_instruction": json_digest(REVIEW),
             "golden": {fixture: json_digest(gold) for fixture, gold in golden.items()},
             "sources": {name: json_digest(packet) for name, _, _, packet, *_ in runs},
-        })
+        }
+        if frozen_source is not None:
+            frozen_source.verify_context(context)
+            context["call_limit"] = TRIALS * 2
+            checkpoint_json(destination / "extraction-provenance.json", frozen_source.provenance)
+        checkpoint_json(destination / "evaluation-context.json", context)
         for (name, fixture, repeat, packet, summary, ledger, baseline, digest,
              resolver, manifest, folder, before, frozen) in runs:
             predictions = read_json(destination / f"{name}-predictions.json")
@@ -651,6 +721,7 @@ def evaluate(destination, client, openspec="openspec", campaign=DEFAULT_CAMPAIGN
     matched = sum(item["matched"] for item in trial_scores)
     emitted = sum(item["emitted"] for item in trial_scores)
     golden = sum(item["golden"] for item in trial_scores)
+    extra = sum(item["extra"] for item in trial_scores)
     precision = ratio(matched, emitted)
     recall = ratio(matched, golden)
     passed = (
@@ -663,9 +734,11 @@ def evaluate(destination, client, openspec="openspec", campaign=DEFAULT_CAMPAIGN
         "passed_measurement_gate": passed,
         "aggregate": {
             "precision": precision, "recall": recall, "matched": matched,
-            "emitted": emitted, "golden": golden,
+            "emitted": emitted, "golden": golden, "extra": extra,
+            "precision_including_supported_extras": ratio(matched + extra, emitted),
         },
         "trials": trial_scores,
+        **({"extraction_provenance": frozen_source.provenance} if frozen_source else {}),
     }
 
 
@@ -681,10 +754,11 @@ def parse_budget(text):
     raise argparse.ArgumentTypeError("Budget must be between 0 and 5 USD, with up to 6 decimals")
 
 
-def campaign_details(campaign):
+def campaign_details(campaign, *, review_only=False):
     return {
-        **campaign.metadata(), "call_limit": MAX_CALLS,
-        "max_reserved_microusd": campaign.reservation(TRIALS),
+        **campaign.metadata(), "call_limit": TRIALS * 2 if review_only else MAX_CALLS,
+        "max_reserved_microusd": campaign.reservation(TRIALS, review_only=review_only),
+        **({"review_only": True} if review_only else {}),
     }
 
 
@@ -711,16 +785,19 @@ def main():
     parser.add_argument("--out", type=Path, help="evaluation directory")
     parser.add_argument("--resume", action="store_true", help="verify and reuse a prior checkpoint")
     parser.add_argument("--openspec", default="openspec")
+    parser.add_argument("--reuse-extractions", type=Path, help="completed source campaign to review only")
     parser.add_argument("--extractor-model", choices=MODELS, default=REFERENCE)
     parser.add_argument("--evaluator-model", choices=MODELS, default=REFERENCE)
     parser.add_argument("--max-cost-usd", type=parse_budget, default=MAX_BUDGET)
     parser.add_argument("--plan", action="store_true", help="show the budget without API calls")
     args = parser.parse_args()
     campaign = Campaign(MODELS[args.extractor_model], MODELS[args.evaluator_model], args.max_cost_usd)
-    if campaign.reservation(TRIALS) > campaign.budget_microusd:
+    review_only = args.reuse_extractions is not None
+    details = campaign_details(campaign, review_only=review_only)
+    if details["max_reserved_microusd"] > campaign.budget_microusd:
         parser.error("Configured campaign reservation exceeds the authorized ceiling")
     if args.plan:
-        print(json.dumps(campaign_details(campaign), indent=2))
+        print(json.dumps(details, indent=2))
         return 0
     if args.out is None:
         parser.error("--out is required unless --plan is selected")
@@ -734,6 +811,11 @@ def main():
     os.environ.pop("OPENAI_API_KEY", None)
     try:
         destination = nonsymlink_path(args.out)
+        frozen_source = None
+        if review_only:
+            source = nonsymlink_path(args.reuse_extractions)
+            ensure_disjoint(source, destination)
+            frozen_source = FrozenExtractions(source, campaign.extractor)
         if args.resume:
             if not (destination / "usage.json").is_file():
                 raise EvaluationError("Resume requires an existing usage.json ledger")
@@ -745,13 +827,15 @@ def main():
             config_path = nonsymlink_path(destination / "campaign-config.json")
             if args.resume and not config_path.exists() and campaign != DEFAULT_CAMPAIGN:
                 raise EvaluationError("A legacy checkpoint requires the reference campaign")
-            checkpoint_json(config_path, campaign_details(campaign))
-            client = MeteredAPI(secret, destination / "usage.json", campaign)
+            checkpoint_json(config_path, details)
+            client = MeteredAPI(secret, destination / "usage.json", campaign, review_only=review_only)
+            if review_only and not client.ledger.exists():
+                write_json(client.ledger, [], overwrite=False)
             started = time.monotonic()
-            report = evaluate(destination, client, args.openspec, campaign)
+            report = evaluate(destination, client, args.openspec, campaign, frozen_source=frozen_source)
             report.update(
                 estimated_microusd=sum(call["estimated_microusd"] for call in client.calls),
-                reserved_microusd=campaign.reservation(TRIALS), calls=len(client.calls),
+                reserved_microusd=details["max_reserved_microusd"], calls=len(client.calls),
                 elapsed_this_invocation_ms=round((time.monotonic() - started) * 1000),
                 timing_and_cost=compare_metrics(client.calls),
             )

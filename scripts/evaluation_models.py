@@ -60,8 +60,9 @@ class Campaign:
     def model(self, phase):
         return self.extractor if phase == "extract" else self.evaluator
 
-    def reservation(self, trials):
-        return trials * (self.extractor.reservation + 2 * self.evaluator.reservation)
+    def reservation(self, trials, *, review_only=False):
+        extraction = 0 if review_only else self.extractor.reservation
+        return trials * (extraction + 2 * self.evaluator.reservation)
 
     def metadata(self):
         return {

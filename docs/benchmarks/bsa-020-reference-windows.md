@@ -79,3 +79,5 @@ if ($result -in @(0, 3)) {
 ```
 
 Pour reprendre cette nouvelle campagne, ajoutez `--resume` avec le même dossier, les mêmes deux modèles et le même budget. Le comparateur contrôle les empreintes des sources, du golden et des prompts et vérifie que l’évaluateur est identique. Il fournit les scores par répétition, l’accord de Jaccard des identifiants golden retrouvés, les coûts par rôle et la durée cumulée des requêtes. Les durées locales de l’invocation sont exposées pour les nouveaux rapports. Le temps total du run de référence réparti sur plusieurs invocations reste inconnu. Deux répétitions permettent de constater une variation, sans établir une amélioration généralisable.
+
+Pour isoler l’effet du modèle évaluateur après la campagne Luna, suivez le [guide de réévaluation des six extractions](bsa-020-luna-reevaluation.md).

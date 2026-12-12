@@ -1,4 +1,4 @@
-"""Compare two completed BSA-020 campaigns offline and triage unmatched fixture B scenarios."""
+"""Compare completed BSA-020 campaigns offline and triage fixture B decisions."""
 
 import argparse
 import json
@@ -12,9 +12,11 @@ def aggregate(trials):
     matched = sum(trial["matched"] for trial in trials)
     emitted = sum(trial["emitted"] for trial in trials)
     golden = sum(trial["golden"] for trial in trials)
+    extra = sum(trial["extra"] for trial in trials)
     return {
-        "matched": matched, "emitted": emitted, "golden": golden,
+        "matched": matched, "emitted": emitted, "golden": golden, "extra": extra,
         "precision": bench.ratio(matched, emitted), "recall": bench.ratio(matched, golden),
+        "precision_including_supported_extras": bench.ratio(matched + extra, emitted),
     }
 
 
@@ -93,7 +95,7 @@ def summarize(folder):
             review, issues = final_review(folder, trial, predictions, gold)
             rescored = bench.score(predictions, gold, {"decisions": list(review.values())}, [])
             if any(rescored[field] != item[field] for field in (
-                "matched", "emitted", "golden", "matched_predictions",
+                "matched", "emitted", "golden", "extra", "matched_predictions",
             )):
                 raise ValueError(f"{trial}: decisions differ from the recorded scores")
             matched_sets.append(set(rescored["matched_golden_ids"]))
@@ -101,10 +103,15 @@ def summarize(folder):
                 diagnostics.append({
                     "trial": trial, "protocol_errors": issues,
                     "evidence_mismatches": rescored["evidence_diagnostics"],
+                    "decisions": [
+                        review[index] | {"counted_as_golden": index in rescored["matched_predictions"]}
+                        for index in sorted(review)
+                    ],
                     **triage(predictions, gold, review, set(rescored["matched_predictions"])),
                 })
         fixtures[fixture] = aggregate(rows) | {
             "repeats": [{key: item[key] for key in ("repeat", "precision", "recall", "matched",
+                                                     "precision_including_supported_extras",
                                                      "baseline_precision_proxy", "baseline_recall_proxy")}
                         for item in sorted(rows, key=lambda row: row["repeat"])],
             "matched_golden_jaccard": bench.ratio(
@@ -128,37 +135,89 @@ def summarize(folder):
     }
 
 
-def compare(baseline, candidate):
-    old_context, old = summarize(baseline)
-    new_context, new = summarize(candidate)
+def check_context(old, new):
     fields = ("protocol", "fixtures", "repeats", "golden", "sources",
               "extract_instruction", "review_instruction")
-    changed = [key for key in fields if old_context[key] != new_context[key]]
-    if old["evaluator"] != new["evaluator"]:
-        changed.append("evaluator")
+    changed = [key for key in fields if old[key] != new[key]]
     if changed:
-        raise ValueError(f"Campaigns differ beyond the extractor: {', '.join(changed)}")
+        raise ValueError(f"Campaigns have different comparison context: {', '.join(changed)}")
+
+
+def metric_delta(old, new):
     return {
-        "reference": old, "comparison": new,
-        "delta": {
-            name: new["aggregate"][name] - old["aggregate"][name]
-            if new["aggregate"][name] is not None and old["aggregate"][name] is not None else None
-            for name in ("precision", "recall")
-        } | {
-            "estimated_microusd": new["estimated_microusd"] - old["estimated_microusd"],
-            "api_elapsed_ms": new["api_elapsed_ms"] - old["api_elapsed_ms"]
-            if new["api_elapsed_ms"] is not None and old["api_elapsed_ms"] is not None else None,
-        },
+        name: new["aggregate"][name] - old["aggregate"][name]
+        if new["aggregate"][name] is not None and old["aggregate"][name] is not None else None
+        for name in ("precision", "recall", "precision_including_supported_extras")
+    } | {
+        "estimated_microusd": new["estimated_microusd"] - old["estimated_microusd"],
+        "api_elapsed_ms": new["api_elapsed_ms"] - old["api_elapsed_ms"]
+        if new["api_elapsed_ms"] is not None and old["api_elapsed_ms"] is not None else None,
     }
+
+
+def review_delta(old, new):
+    delta = metric_delta(old, new)
+    def subtotal(campaign, field):
+        calls = [campaign["stages"][phase][field] for phase in ("review", "review-repair")]
+        return sum(calls) if all(value is not None for value in calls) else None
+
+    for field in ("estimated_microusd", "api_elapsed_ms"):
+        before, after = subtotal(old, field), subtotal(new, field)
+        delta[field] = after - before if before is not None and after is not None else None
+    return delta
+
+
+def changed_b_decisions(old, new):
+    changes = []
+    for before, after in zip(old["fixture_b_diagnostics"], new["fixture_b_diagnostics"], strict=True):
+        for left, right in zip(before["decisions"], after["decisions"], strict=True):
+            fields = ("verdict", "gold_id", "counted_as_golden")
+            if any(left[field] != right[field] for field in fields):
+                changes.append({"trial": before["trial"], "before": left, "after": right})
+    return changes
+
+
+def compare(baseline, candidate, reevaluation=None):
+    old_context, old = summarize(baseline)
+    new_context, new = summarize(candidate)
+    check_context(old_context, new_context)
+    if old["evaluator"] != new["evaluator"]:
+        raise ValueError("Reference and comparison must use the same evaluator")
+    result = {"reference": old, "comparison": new, "delta": metric_delta(old, new)}
+    if reevaluation is not None:
+        context, review_only = summarize(reevaluation)
+        check_context(new_context, context)
+        prior = bench.read_json(candidate / "report.json")
+        current = bench.read_json(reevaluation / "report.json")
+        provenance = current["extraction_provenance"]
+        hashes = {f"{row['repeat']}-{row['fixture']}": row["prediction_sha256"]
+                  for row in prior["trials"]}
+        current_hashes = {f"{row['repeat']}-{row['fixture']}": row["prediction_sha256"]
+                          for row in current["trials"]}
+        if (new["extractor"] != review_only["extractor"]
+                or provenance["report_sha256"] != bench.json_digest(prior)
+                or provenance["context_sha256"] != bench.json_digest(new_context)
+                or provenance["prediction_sha256"] != hashes or current_hashes != hashes
+                or review_only["stages"]["extract"]["calls"] != 0):
+            raise ValueError("Reevaluation did not use the exact six comparison extractions")
+        result.update(
+            reevaluation=review_only, evaluator_delta=review_delta(new, review_only),
+            fixture_b_evaluator_changes=changed_b_decisions(new, review_only),
+        )
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--candidate", type=Path)
+    parser.add_argument("--reevaluation", type=Path)
     args = parser.parse_args()
+    if args.reevaluation is not None and args.candidate is None:
+        parser.error("--reevaluation requires --candidate")
     try:
-        result = compare(args.baseline, args.candidate) if args.candidate else summarize(args.baseline)[1]
+        result = (compare(args.baseline, args.candidate, args.reevaluation)
+                  if args.candidate else summarize(args.baseline)[1])
     except (OSError, ValueError, KeyError, bench.EvaluationError) as error:
         parser.exit(2, f"{error}\n")
     print(json.dumps(result, indent=2))
