@@ -620,7 +620,6 @@ class FrozenExtractions:
                 raise EvaluationError("Source frozen prediction digests differ from the report")
         self.provenance = {
             "directory": self.path.name,
-            **({"report_sha256": json_digest(report)} if report is not None else {}),
             "context_sha256": json_digest(self.context),
             "extraction_receipts": [
                 record for record in self.client.calls if record["phase"] == "extract"

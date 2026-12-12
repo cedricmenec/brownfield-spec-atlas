@@ -91,7 +91,9 @@ class ReevaluationTests(unittest.TestCase):
             third = root / "luna-review"
             compare_campaign = Campaign(MODELS[LUNA], MODELS[REFERENCE], 1_500_000)
             complete(second, compare_campaign)
-            (second / "report.json").unlink()
+            scoring_report = second / "report.json"
+            original_report = bench.read_json(scoring_report)
+            scoring_report.unlink()
             usage = second / "usage.json"
             bench.write_json(usage, [row for row in bench.read_json(usage) if row["phase"] == "extract"])
             source_before = snapshot(second)
@@ -99,3 +101,7 @@ class ReevaluationTests(unittest.TestCase):
             transport, _ = complete(third, Campaign(MODELS[LUNA], MODELS[LUNA]), source)
             self.assertEqual(len(transport.payloads), 6)
             self.assertEqual(source_before, snapshot(second))
+
+            bench.write_json(scoring_report, original_report)
+            ready_source = bench.FrozenExtractions(second, MODELS[LUNA])
+            self.assertEqual(source.provenance, ready_source.provenance)
