@@ -253,3 +253,32 @@ class SnapshotTests(unittest.TestCase):
         settings = command.call_args.kwargs["env"]
         self.assertEqual(settings["GIT_ALLOW_PROTOCOL"], "")
         self.assertEqual(settings["GIT_NO_LAZY_FETCH"], "1")
+
+    def test_refresh_invalidates_changed_blob_without_writing_human_decisions(self):
+        manifest = initialize(self.source, "HEAD", self.out, [])
+        resolver = EvidenceResolver(self.source, manifest["source_commit"])
+        proof = resolver.reference("file.py", 1, 1, "implementation", "answer")
+        from test_artifacts import valid_bundle
+
+        bundle = valid_bundle()
+        previous_id = bundle["evidence"][0]["id"]
+        bundle["manifest"], bundle["evidence"] = manifest, [proof]
+        bundle["claims"][0]["evidence_ids"] = [proof["id"]]
+        bundle["requirements"][0]["scenarios"][0]["evidence_ids"] = [proof["id"]]
+        extraction = self.out / "extraction.json"
+        extraction.write_text(json.dumps(bundle))
+        human = self.out / "human-decisions.json"
+        human.write_text(json.dumps({"decision": "accept", "evidence_id": previous_id}))
+        before = {path.name: path.read_bytes() for path in self.out.iterdir()}
+        (self.source / "file.py").write_text("answer = 43\n")
+        self.git("add", "file.py")
+        self.git("-c", "user.name=BSA", "-c", "user.email=bsa@example.invalid",
+                 "commit", "-qm", "Change synthetic symbol")
+        with patch("builtins.print") as output:
+            self.assertEqual(main(["refresh", "--run", str(self.out), "--ref", "HEAD"]), 0)
+        result = json.loads(output.call_args.args[0])
+        self.assertEqual(result["changed_paths"], ["file.py"])
+        self.assertEqual(result["invalidated_evidence"][proof["id"]]["symbol"], "answer")
+        self.assertEqual(result["invalidated_claims"], [bundle["claims"][0]["id"]])
+        self.assertEqual(result["invalidated_requirements"], [bundle["requirements"][0]["id"]])
+        self.assertEqual(before, {path.name: path.read_bytes() for path in self.out.iterdir()})

@@ -46,3 +46,5 @@ See the [threat assessment](docs/threat-assessment.md) for trust boundaries, rel
 
 Analyze only authorized source snapshots, read-only by default. Never commit analyzed repositories, private extracted facts, secrets, or real customer data to this public project. No license has been selected here; public visibility alone is not an open-source license. Maintainer approval is required before adopting a license or incorporating third-party code.
 
+
+To plan an incremental review after a local source change, use `bsa refresh --run <previous-run> --ref <target-ref>`. The JSON proposal conservatively invalidates evidence for changed blobs and lists affected claims, requirements and capabilities. The historical run and any human decisions remain intact.

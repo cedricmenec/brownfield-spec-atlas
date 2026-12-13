@@ -18,6 +18,7 @@ from bsa.openspec import ValidatorUnavailable
 from bsa.output import write_json
 from bsa.publish import publish
 from bsa.recon import recognize
+from bsa.refresh import plan_refresh
 from bsa.security import read_host_payload
 from bsa.snapshot import SnapshotError, ensure_disjoint, nonsymlink_path, read_run, snapshot
 from bsa.workflow import next_task, submit, validate_run
@@ -87,10 +88,15 @@ def main(argv=None):
             action.add_argument("--max-submissions", type=int, default=100)
             action.add_argument("--max-seconds", type=int, default=3600)
             action.add_argument("--require-cost", action="store_true")
+    refresh = subcommands.add_parser("refresh", help="plan a read-only refresh from a reviewed run")
+    refresh.add_argument("--run", required=True)
+    refresh.add_argument("--ref", required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "init":
             result = initialize(args.repo, args.ref, args.out, args.exclude)
+        elif args.command == "refresh":
+            result = plan_refresh(args.run, args.ref)
         elif args.command == "inventory":
             target, source, manifest = read_run(args.run)
             result, ledger = inventory(source, manifest["source_commit"], manifest["exclusions"])
