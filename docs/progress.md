@@ -189,3 +189,5 @@ Audited the tracked Python modules, runners and tests for OS-specific imports, o
 ### BSA-103
 
 - Blocked. ADR-007 and the task require explicit authorization for dynamic execution of a synthetic analyzed fixture in an isolated sandbox. No fixture execution was attempted. The default CLI remains static. BSA-104 is independent.
+
+- BSA-104 completed on `0ef3564`. 50 tests and 24 strict OpenSpec changes passed with OpenSpec 2.4.0; Ruff passed. Pinned nested mixed-language snapshot with exclusions and verified anchors. Next is BSA-105.

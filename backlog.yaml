@@ -589,9 +589,11 @@
       "requirements": [
         "FR15"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "50 tests and 24 strict OpenSpec changes passed with OpenSpec 2.4.0; Ruff passed. Pinned nested mixed-language snapshot with exclusions and verified anchors."
+      ],
+      "commit": "0ef3564"
     },
     {
       "id": "BSA-105",
