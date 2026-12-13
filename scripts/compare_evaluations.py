@@ -177,28 +177,42 @@ def changed_b_decisions(old, new):
     return changes
 
 
-def compare(baseline, candidate, reevaluation=None):
+def prediction_hashes(report):
+    return {f"{row['repeat']}-{row['fixture']}": row["prediction_sha256"]
+            for row in report["trials"]}
+
+
+def check_evaluator_pair(prior_path, current_path, prior_context, old, new):
+    prior = bench.read_json(prior_path / "report.json")
+    current = bench.read_json(current_path / "report.json")
+    provenance = current.get("extraction_provenance") or {}
+    hashes = prediction_hashes(prior)
+    if (old["extractor"] != new["extractor"]
+            or provenance.get("context_sha256") != bench.json_digest(prior_context)
+            or provenance.get("prediction_sha256") != hashes or prediction_hashes(current) != hashes
+            or new["stages"]["extract"]["calls"] != 0):
+        raise ValueError("Evaluator comparison requires the exact six frozen extractions")
+
+
+def compare(baseline, candidate, reevaluation=None, *, vary="extractor"):
     old_context, old = summarize(baseline)
     new_context, new = summarize(candidate)
     check_context(old_context, new_context)
+    if vary == "evaluator":
+        if reevaluation is not None:
+            raise ValueError("Use --vary evaluator with exactly two campaigns")
+        check_evaluator_pair(baseline, candidate, old_context, old, new)
+        return {
+            "reference": old, "comparison": new, "evaluator_delta": review_delta(old, new),
+            "fixture_b_evaluator_changes": changed_b_decisions(old, new),
+        }
     if old["evaluator"] != new["evaluator"]:
-        raise ValueError("Reference and comparison must use the same evaluator")
+        raise ValueError("Extractor comparison requires the same evaluator; use --vary evaluator for a paired reevaluation")
     result = {"reference": old, "comparison": new, "delta": metric_delta(old, new)}
     if reevaluation is not None:
         context, review_only = summarize(reevaluation)
         check_context(new_context, context)
-        prior = bench.read_json(candidate / "report.json")
-        current = bench.read_json(reevaluation / "report.json")
-        provenance = current["extraction_provenance"]
-        hashes = {f"{row['repeat']}-{row['fixture']}": row["prediction_sha256"]
-                  for row in prior["trials"]}
-        current_hashes = {f"{row['repeat']}-{row['fixture']}": row["prediction_sha256"]
-                          for row in current["trials"]}
-        if (new["extractor"] != review_only["extractor"]
-                or provenance["context_sha256"] != bench.json_digest(new_context)
-                or provenance["prediction_sha256"] != hashes or current_hashes != hashes
-                or review_only["stages"]["extract"]["calls"] != 0):
-            raise ValueError("Reevaluation did not use the exact six comparison extractions")
+        check_evaluator_pair(candidate, reevaluation, new_context, new, review_only)
         result.update(
             reevaluation=review_only, evaluator_delta=review_delta(new, review_only),
             fixture_b_evaluator_changes=changed_b_decisions(new, review_only),
@@ -211,11 +225,12 @@ def main():
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--candidate", type=Path)
     parser.add_argument("--reevaluation", type=Path)
+    parser.add_argument("--vary", choices=("extractor", "evaluator"), default="extractor")
     args = parser.parse_args()
-    if args.reevaluation is not None and args.candidate is None:
-        parser.error("--reevaluation requires --candidate")
+    if (args.reevaluation is not None or args.vary == "evaluator") and args.candidate is None:
+        parser.error("Comparison requires --candidate")
     try:
-        result = (compare(args.baseline, args.candidate, args.reevaluation)
+        result = (compare(args.baseline, args.candidate, args.reevaluation, vary=args.vary)
                   if args.candidate else summarize(args.baseline)[1])
     except (OSError, ValueError, KeyError, bench.EvaluationError) as error:
         parser.exit(2, f"{error}\n")

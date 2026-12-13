@@ -479,8 +479,13 @@ def score(predictions, gold, reviewed, baseline, *, fixture="unknown", repeat=0)
     }
 
 
-def publish_matches(folder, resolver, summary, ledger, manifest, predictions, result, openspec):
-    selected = [predictions[index]["scenario"] for index in result["matched_predictions"]]
+def publish_matches(folder, resolver, summary, ledger, manifest, predictions, result, openspec,
+                    *, adjudicated_extras=()):
+    golden_indices = result["matched_predictions"]
+    indices = [*golden_indices, *adjudicated_extras]
+    if len(indices) != len(set(indices)):
+        raise EvaluationError("Candidate prediction selected more than once")
+    selected = [predictions[index]["scenario"] for index in indices]
     if not selected:
         return False
 
@@ -503,9 +508,12 @@ def publish_matches(folder, resolver, summary, ledger, manifest, predictions, re
     } for index, case in enumerate(selected)])
     audited = audit_requirements(resolver.source, manifest, extracted, [{
         "requirement_id": requirement["id"], "outcome": "supported",
-        "reason": "Independent review matched this frozen observation to reference evidence",
+        "reason": (
+            "Independent review matched this frozen observation to reference evidence"
+            if index < len(golden_indices) else "Independent adjudication accepted this additional behavior"
+        ),
         "counterexamples": [],
-    } for requirement in extracted["requirements"]])
+    } for index, requirement in enumerate(extracted["requirements"])])
     for name, value in {
         "inventory": summary, "scope-ledger": ledger,
         "architecture": architecture(resolver.source, manifest), "domain-map": domain,

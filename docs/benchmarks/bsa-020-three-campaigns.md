@@ -1,0 +1,62 @@
+# BSA-020 · Bilan de trois campagnes
+
+Les chiffres proviennent des résultats communiqués par l’utilisateur. Les dossiers Windows n’étaient pas accessibles depuis le Cloud. Les scores détaillés de la deuxième campagne sont à lire avec le comparateur local.
+
+| Campagne | Extracteur | Évaluateur | Précision golden | Rappel golden | Avec extras soutenus | Coût estimé |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 1 · Référence historique | GPT‑4o mini épinglé | GPT‑4o mini épinglé | 83,87 % | 81,25 % | À relire localement | 0,004938 USD |
+| 2 · Extraction Luna | GPT‑6 Luna | GPT‑4o mini épinglé | À relire localement | À relire localement | À relire localement | À relire localement |
+| 3 · Réévaluation Luna | GPT‑6 Luna, six extractions réutilisées | GPT‑6 Luna | 88,89 % | 100 % | 91,67 % | 0,002253 USD pour la revue |
+
+La première campagne a validé 26 correspondances sur 31 prédictions et 32 scénarios attendus. La deuxième a produit les 36 prédictions réutilisées par la troisième. La troisième valide 32 correspondances, avec un ajout soutenu par le modèle, trois prédictions non comptées, zéro erreur de correspondance des preuves, OpenSpec 6/6 et intégrité des sources 100 %. Elle n’a émis aucun appel d’extraction. Le code de sortie reste `3` pour les campagnes 1 et 3 sous les critères officiels actuels.
+
+La comparaison 2 → 3 isole l’évaluateur à prédictions fixes. La troisième retrouve tous les scénarios. Le détail des décisions de B doit être relu pour quantifier les erreurs de l’évaluateur précédent et identifier celles qui relèvent d’un désaccord sémantique, d’une erreur de protocole ou d’une preuve insuffisante. La [proposition méthodologique](../decisions/ADR-005-semantic-precision.md) reste en attente d’approbation.
+
+## Validation hors ligne sous PowerShell
+
+Utiliser le dépôt à jour, son environnement virtuel et OpenSpec 2.4.0. Les commandes n’utilisent aucune clé API.
+
+```powershell
+git switch bsa/implementation
+git pull --ff-only
+$python = (Resolve-Path '.venv\Scripts\python.exe').Path
+& $python -m pip install .
+$openspec = (Resolve-Path '.venv\node_modules\.bin\openspec.cmd').Path
+$first = (Resolve-Path 'runs\bsa-020-blind-20261212-103600').Path
+$second = (Resolve-Path 'runs\bsa-020-gpt6luna-20261212-145147').Path
+$third = (Resolve-Path 'runs\bsa-020-gpt6luna-dual-20261213-164307').Path
+& $python -m scripts.compare_evaluations --baseline $first --candidate $second --reevaluation $third
+& $python -m scripts.compare_evaluations --baseline $second --candidate $third --vary evaluator
+& $python -m scripts.adjudicate_evaluation --run $third --out 'runs\bsa-020-adjudication-input'
+```
+
+Le comparateur exige les mêmes sources, prompts, corpus et répétitions. La comparaison d’extracteurs impose un évaluateur identique. Le mode évaluateur exige un extracteur identique, la provenance de la deuxième campagne, les six mêmes empreintes de prédiction et aucun appel d’extraction dans la troisième. Les différences de décision de B figurent sous `fixture_b_evaluator_changes`.
+
+Le dernier appel vérifie les reçus, recalculs et preuves figées et écrit un paquet de revue local sans les verdicts historiques. L’envoyer à un relecteur indépendant du générateur et des deux évaluateurs. Examiner les trois prédictions signalées de B ainsi que l’ajout soutenu par l’évaluateur. Les cibles sont extraites du rapport pour chaque essai. Si le nombre ou la fixture diffère des chiffres communiqués, consigner l’écart. Pour chaque cible, le relecteur vérifie les préconditions, l’effet observable, la preuve et les doublons avec toutes les prédictions de l’essai et les scénarios golden. Il justifie chaque réponse et attribue le même identifiant conceptuel aux formulations du même comportement.
+
+Créer un fichier `runs\bsa-020-adjudication-decisions.json` séparé. Utiliser l’empreinte `packet_sha256` écrite dans `offline-report.json`. Le format est illustré ci-dessous avec un indice fictif.
+
+```json
+{
+  "packet_sha256": "<empreinte de offline-report.json>",
+  "reviewer": "<identifiant du relecteur indépendant>",
+  "decisions": [
+    {
+      "trial": "1-b",
+      "prediction": 99,
+      "verdict": "unresolved",
+      "reason": "La condition et les effets ne sont pas établis.",
+      "checks": {"condition": false, "effect": false, "evidence": false, "distinct": false},
+      "behavior_id": null
+    }
+  ]
+}
+```
+
+Fournir exactement une décision pour chaque indice de `target_indices`. Les verdicts admis sont `supported-extra`, `duplicate`, `unsupported` et `unresolved`. Pour soutenir un ajout, renseigner les quatre contrôles à `true`, documenter la justification et donner un identifiant unique dans l’essai. Le script recalcule les preuves, exige le statut dans l’extrait pour ce corpus et rejette les doublons textuels ou d’identifiant. Les doublons sémantiques entre formulations différentes restent sous la responsabilité du relecteur.
+
+```powershell
+& $python -m scripts.adjudicate_evaluation --run $third --out 'runs\bsa-020-adjudication-verified' --decisions 'runs\bsa-020-adjudication-decisions.json' --openspec $openspec
+```
+
+Les candidats courants restent limités aux correspondances golden. Cette dernière commande peut produire des prévisualisations OpenSpec séparées avec les ajouts confirmés. Elles traversent les contrôles existants d’audit et de validation OpenSpec. `offline-report.json` conserve les résultats historiques et indique séparément la précision sémantique proposée et les validations du prévisualiseur. Les candidats et rapports d’origine restent dans leurs dossiers. Une prévisualisation réussie ne valide pas le nouveau gate.

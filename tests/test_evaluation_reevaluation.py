@@ -62,6 +62,12 @@ class ReevaluationTests(unittest.TestCase):
             self.assertEqual(result["evaluator_delta"]["precision"], 0)
             self.assertEqual(result["evaluator_delta"]["precision_including_supported_extras"], 1)
             self.assertEqual(len(result["fixture_b_evaluator_changes"]), 2)
+            pair = compare_evaluations.compare(second, third, vary="evaluator")
+            self.assertEqual(pair["evaluator_delta"], result["evaluator_delta"])
+            with self.assertRaisesRegex(ValueError, "same evaluator"):
+                compare_evaluations.compare(second, third)
+            with self.assertRaisesRegex(ValueError, "exact six frozen"):
+                compare_evaluations.compare(first, third, vary="evaluator")
             with self.assertRaisesRegex(bench.EvaluationError, "Extraction is forbidden"):
                 client.request("extract", "a", 1, bench.EXTRACT, {"files": []})
             resumed = bench.MeteredAPI(None, third / "usage.json", review_campaign, review_only=True)

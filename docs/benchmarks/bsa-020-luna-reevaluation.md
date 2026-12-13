@@ -63,3 +63,5 @@ La comparaison référence → deuxième campagne isole le changement d’extrac
 Les rapports distinguent la précision golden, le rappel golden et la précision incluant les comportements supplémentaires que l’évaluateur soutient avec une preuve résolue. Les trois mesures conservent leurs dénominateurs existants. La précision incluant les comportements supplémentaires n’entre pas dans le gate BSA-020.
 
 Les résultats des campagnes 2 et 3 sont à lire à partir des dossiers locaux. Aucun score n’a été extrapolé à partir du premier benchmark.
+
+Le [bilan des trois campagnes](bsa-020-three-campaigns.md) décrit la comparaison explicite des évaluateurs et l’adjudication hors ligne.

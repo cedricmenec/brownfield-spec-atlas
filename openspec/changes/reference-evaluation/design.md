@@ -11,3 +11,5 @@ A single process holds the evaluation lock. Before each request the runner recor
 Comparison campaigns pin extractor and evaluator independently. The reference uses the original snapshot at both stages. A versioned local campaign configuration records the selected rates and budget before spending and prevents resuming with different assumptions. A separate offline comparator checks that the evaluator, corpus and prompts agree before comparing quality, repeat agreement, costs and API latency.
 
 A review-only comparison reads a completed extraction campaign and verifies its frozen predictions, receipts and scoring context. It records provenance separately from its own usage and never dispatches extraction. Offline comparison requires the exact same prediction hashes before attributing changes to the evaluator.
+
+An offline check may reconstruct scored results, verify frozen artifacts and package unmatched predictions for independent human adjudication. Separately validated OpenSpec previews can include confirmed additional behavior. The historical evaluator, official gate and original publication artifacts stay unchanged pending approval of ADR-005.
