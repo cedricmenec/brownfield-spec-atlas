@@ -527,9 +527,11 @@
       "requirements": [
         "FR13"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff, 48 unittest tests and 22 strict OpenSpec changes passed. The CLI test changed a synthetic symbol and confirmed invalidation through evidence, claims and requirements with the previous run and a human decision byte-identical."
+      ],
+      "commit": "6b84444"
     },
     {
       "id": "BSA-102",
