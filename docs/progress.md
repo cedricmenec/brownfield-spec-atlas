@@ -195,3 +195,5 @@ Audited the tracked Python modules, runners and tests for OS-specific imports, o
 - BSA-105 completed on `aa0c98b`. ADR-008 documents no-build with a clean-install offline replay, three recorded real benchmark campaigns, normalized fake-host exchange and quota tests in the 50-test suite; 25 strict OpenSpec changes passed. Next is BSA-106.
 
 - BSA-106 completed on `51b3ba3`. Ruff passed; 50 tests with real candidate validation and CLI conflict, removal and addition checks; 26 strict OpenSpec changes passed. Neither worktree nor candidate changed. Next is BSA-107.
+
+- BSA-107 completed on `0966ac3`. Three real static trials each on 42 and 420 files with strict OpenSpec, normalized times, 8 and 80 exportable prepared requirements, 0 USD external API per requirement. Discovery and analyst costs unmeasured. Keep CLI at observed scale; 27 strict product changes passed. Next is BSA-201.
