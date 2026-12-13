@@ -82,3 +82,42 @@ class InventoryTests(unittest.TestCase):
                     self.assertEqual(main(["inventory", "--run", str(out)]), 0)
                 self.assertEqual(json.loads((out / "inventory.json").read_text()), result)
                 self.assertEqual(json.loads((out / "scope-ledger.json").read_text()), ledger)
+
+    def test_javascript_monorepo_recon_uses_closest_screened_manifest(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            source = root / "source"
+            for name, content in {
+                "package.json": "{}",
+                "apps/web/package.json": "{}",
+                "apps/web/src/api.mjs": "export async function listOrders() {}\n",
+                "services/stock/pyproject.toml": "[project]\nname = 'stock'\n",
+                "services/stock/stock.py": "def reserve(): pass\n",
+                "tools/package.json": "{}",
+                "tools/unknown.rb": "def tool; end\n",
+            }.items():
+                path = source / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+            subprocess.run(["git", "init", "-q", source], check=True)
+            subprocess.run(["git", "-C", source, "add", "."], check=True)
+            subprocess.run([
+                "git", "-C", source, "-c", "user.name=BSA", "-c",
+                "user.email=bsa@example.invalid", "commit", "-qm", "Monorepo fixture",
+            ], check=True)
+            manifest = initialize(source, "HEAD", root / "run", ["tools/package.json"])
+            result = architecture(source, manifest)
+            components = {component["path"]: component for component in result["components"]}
+            js = components["apps/web/src/api.mjs"]
+            self.assertEqual(js["language"], "javascript")
+            self.assertEqual(js["package_manifests"], ["apps/web/package.json"])
+            self.assertEqual(js["declarations"][0]["name"], "listOrders")
+            self.assertEqual(js["limitation"], "text-only-declarations")
+            resolver = EvidenceResolver(source, manifest["source_commit"], manifest["exclusions"])
+            for reference in result["evidence"]:
+                resolver.verify(reference)
+            self.assertEqual(
+                components["services/stock/stock.py"]["package_manifests"], ["services/stock/pyproject.toml"],
+            )
+            self.assertEqual(components["tools/unknown.rb"]["language"], "unknown")
+            self.assertEqual(components["tools/unknown.rb"]["package_manifests"], ["package.json"])
