@@ -632,9 +632,11 @@
         "FR09",
         "FR13"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff passed; 50 tests with real candidate validation and CLI conflict, removal and addition checks; 26 strict OpenSpec changes passed. Neither worktree nor candidate changed."
+      ],
+      "commit": "51b3ba3"
     },
     {
       "id": "BSA-107",

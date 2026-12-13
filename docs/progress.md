@@ -193,3 +193,5 @@ Audited the tracked Python modules, runners and tests for OS-specific imports, o
 - BSA-104 completed on `0ef3564`. 50 tests and 24 strict OpenSpec changes passed with OpenSpec 2.4.0; Ruff passed. Pinned nested mixed-language snapshot with exclusions and verified anchors. Next is BSA-105.
 
 - BSA-105 completed on `aa0c98b`. ADR-008 documents no-build with a clean-install offline replay, three recorded real benchmark campaigns, normalized fake-host exchange and quota tests in the 50-test suite; 25 strict OpenSpec changes passed. Next is BSA-106.
+
+- BSA-106 completed on `51b3ba3`. Ruff passed; 50 tests with real candidate validation and CLI conflict, removal and addition checks; 26 strict OpenSpec changes passed. Neither worktree nor candidate changed. Next is BSA-107.
