@@ -484,9 +484,12 @@
       "requirements": [
         "NFR01–08"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Clean clone installed with python -m pip install . ruff==0.17.7; 47 unittest checks, 21 pinned strict OpenSpec changes, compileall and offline demo passed.",
+        "Nine GitHub Actions matrix jobs passed on 70230d5 (run 49142739088); architecture and threat assessment in docs/threat-assessment.md."
+      ],
+      "commit": "70230d5"
     },
     {
       "id": "BSA-022",
