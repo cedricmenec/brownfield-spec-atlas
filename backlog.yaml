@@ -506,9 +506,12 @@
       "requirements": [
         "FR01–12"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Built and installed brownfield_spec_atlas-0.1.0rc1-py3-none-any.whl with packaged artifacts-v1 schema; bsa --help and all 47 tests passed against the installed wheel.",
+        "FR01–12 evidence matrix, release manifest and changelog committed. Local v0.1.0-rc.1 tag; no external release, tag push or merge."
+      ],
+      "commit": "80f4646"
     },
     {
       "id": "BSA-101",
