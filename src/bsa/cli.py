@@ -10,6 +10,7 @@ from bsa.architecture import architecture
 from bsa.artifacts import ArtifactError, canonical_hash, stable_id, validate_bundle
 from bsa.audit import audit_requirements
 from bsa.budget import BudgetExhausted, configure_budget, usage_report
+from bsa.decisions import human_decisions, record_decision
 from bsa.domain import build_domain_map
 from bsa.evidence import EvidenceResolver
 from bsa.extraction import extract_requirements
@@ -91,12 +92,21 @@ def main(argv=None):
     refresh = subcommands.add_parser("refresh", help="plan a read-only refresh from a reviewed run")
     refresh.add_argument("--run", required=True)
     refresh.add_argument("--ref", required=True)
+    decide = subcommands.add_parser("decide", help="record an authorized human answer")
+    decide.add_argument("--run", required=True)
+    decide.add_argument("--file", type=Path, required=True)
+    decisions = subcommands.add_parser("decisions", help="read the human decision journal")
+    decisions.add_argument("--run", required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "init":
             result = initialize(args.repo, args.ref, args.out, args.exclude)
         elif args.command == "refresh":
             result = plan_refresh(args.run, args.ref)
+        elif args.command == "decide":
+            result = record_decision(args.run, read_host_payload(args.file))
+        elif args.command == "decisions":
+            result = human_decisions(args.run)
         elif args.command == "inventory":
             target, source, manifest = read_run(args.run)
             result, ledger = inventory(source, manifest["source_commit"], manifest["exclusions"])

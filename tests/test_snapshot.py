@@ -282,3 +282,36 @@ class SnapshotTests(unittest.TestCase):
         self.assertEqual(result["invalidated_claims"], [bundle["claims"][0]["id"]])
         self.assertEqual(result["invalidated_requirements"], [bundle["requirements"][0]["id"]])
         self.assertEqual(before, {path.name: path.read_bytes() for path in self.out.iterdir()})
+
+    def test_human_decisions_are_separate_and_append_with_chain(self):
+        from test_artifacts import valid_bundle
+
+        from bsa.decisions import human_decisions, record_decision
+
+        manifest = initialize(self.source, "HEAD", self.out, [])
+        resolver = EvidenceResolver(self.source, manifest["source_commit"])
+        evidence = resolver.reference("file.py", 1, 1, "implementation")
+        bundle = valid_bundle()
+        bundle["manifest"], bundle["evidence"] = manifest, [evidence]
+        bundle["claims"][0]["evidence_ids"] = [evidence["id"]]
+        bundle["requirements"][0]["scenarios"][0]["evidence_ids"] = [evidence["id"]]
+        extraction = self.out / "extraction.json"
+        extraction.write_text(json.dumps(bundle))
+        before = extraction.read_bytes()
+        response = {
+            "author": "Local reviewer", "role": "product-owner",
+            "question": "Should the fixed value become a contract?",
+            "answer": "Yes, for this version.", "decision": "accepted",
+            "requirement_id": bundle["requirements"][0]["id"], "evidence_ids": [evidence["id"]],
+        }
+        first = record_decision(self.out, response)
+        second = record_decision(self.out, response | {"decision": "deferred"})
+        self.assertEqual(second["previous"], first["id"])
+        self.assertEqual(extraction.read_bytes(), before)
+        self.assertEqual(human_decisions(self.out), [first, second])
+        with self.assertRaises(ArtifactError):
+            record_decision(self.out, response | {"evidence_ids": ["unknown"]})
+        path = self.out / "human-decisions.json"
+        path.write_text(json.dumps([first | {"answer": "Altered"}, second]))
+        with self.assertRaises(ArtifactError):
+            human_decisions(self.out)
