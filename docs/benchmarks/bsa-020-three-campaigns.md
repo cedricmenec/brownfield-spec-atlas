@@ -1,6 +1,6 @@
 # BSA-020 · Bilan de trois campagnes
 
-Les chiffres proviennent des résultats communiqués par l’utilisateur. Les dossiers Windows n’étaient pas accessibles depuis le Cloud. Les scores détaillés de la deuxième campagne sont à lire avec le comparateur local.
+Le tableau conserve les chiffres historiques communiqués par l’utilisateur. Le Cloud a vérifié l’archive de la troisième campagne et reproduit la validation finale ci-dessous. Les scores détaillés et les verdicts de la deuxième campagne restent dans le dossier Windows de cette campagne.
 
 | Campagne | Extracteur | Évaluateur | Précision golden | Rappel golden | Avec extras soutenus | Coût estimé |
 | --- | --- | --- | ---: | ---: | ---: | ---: |
@@ -8,9 +8,9 @@ Les chiffres proviennent des résultats communiqués par l’utilisateur. Les do
 | 2 · Extraction Luna | GPT‑6 Luna | GPT‑4o mini épinglé | À relire localement | À relire localement | À relire localement | À relire localement |
 | 3 · Réévaluation Luna | GPT‑6 Luna, six extractions réutilisées | GPT‑6 Luna | 88,89 % | 100 % | 91,67 % | 0,002253 USD pour la revue |
 
-La première campagne a validé 26 correspondances sur 31 prédictions et 32 scénarios attendus. La deuxième a produit les 36 prédictions réutilisées par la troisième. La troisième valide 32 correspondances, avec un ajout soutenu par le modèle, trois prédictions non comptées, zéro erreur de correspondance des preuves, OpenSpec 6/6 et intégrité des sources 100 %. Elle n’a émis aucun appel d’extraction. Le code de sortie reste `3` pour les campagnes 1 et 3 sous les critères officiels actuels.
+La première campagne a validé 26 correspondances sur 31 prédictions et 32 scénarios attendus. La deuxième a produit les 36 prédictions réutilisées par la troisième. La troisième valide 32 correspondances, avec un ajout soutenu par le modèle, trois prédictions non comptées, zéro erreur de correspondance des preuves, OpenSpec 6/6 et intégrité des sources 100 %. Elle n’a émis aucun appel d’extraction. Le code de sortie reste `3` pour les campagnes 1 et 3 sous les critères en vigueur lors de ces exécutions.
 
-La comparaison 2 → 3 isole l’évaluateur à prédictions fixes. La troisième retrouve tous les scénarios. Le détail des décisions de B doit être relu pour quantifier les erreurs de l’évaluateur précédent et identifier celles qui relèvent d’un désaccord sémantique, d’une erreur de protocole ou d’une preuve insuffisante. L’[ADR méthodologique](../decisions/ADR-005-semantic-precision.md) a été approuvée le 13 décembre 2026. La validation finale indépendante reste à exécuter sur le run réel.
+La comparaison 2 → 3 isole l’évaluateur à prédictions fixes. La troisième retrouve tous les scénarios. Le détail des décisions de B doit être relu pour quantifier les erreurs de l’évaluateur précédent et identifier celles qui relèvent d’un désaccord sémantique, d’une erreur de protocole ou d’une preuve insuffisante. L’[ADR méthodologique](../decisions/ADR-005-semantic-precision.md) a été approuvée le 13 décembre 2026. La validation finale sur le run réel a abouti après la revue indépendante décrite ci-dessous.
 
 ## Validation hors ligne sous PowerShell
 

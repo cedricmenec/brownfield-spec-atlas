@@ -675,9 +675,11 @@
         "ADR06",
         "G6"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null,
+      "status": "done",
+      "evidence": [
+        "ADR-009 uses 420-file, 80-requirement measurements to defer additional infrastructure. Artifact writes took 0.03 s out of a 3.93 s local median. 28 strict product OpenSpec changes validated."
+      ],
+      "commit": "5395edb",
       "notes": "Conditional investigation, not automatic infrastructure implementation. Produce a benchmark-backed ADR; build only if a measured benefit and permissions justify it."
     }
   ]
