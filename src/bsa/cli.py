@@ -22,6 +22,7 @@ from bsa.recon import recognize
 from bsa.refresh import plan_refresh
 from bsa.security import read_host_payload
 from bsa.snapshot import SnapshotError, ensure_disjoint, nonsymlink_path, read_run, snapshot
+from bsa.spec_diff import compare_specs
 from bsa.workflow import next_task, submit, validate_run
 
 
@@ -97,12 +98,17 @@ def main(argv=None):
     decide.add_argument("--file", type=Path, required=True)
     decisions = subcommands.add_parser("decisions", help="read the human decision journal")
     decisions.add_argument("--run", required=True)
+    diff = subcommands.add_parser("diff-specs", help="compare audited candidates with a pinned spec baseline")
+    diff.add_argument("--run", required=True)
+    diff.add_argument("--base-ref", required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "init":
             result = initialize(args.repo, args.ref, args.out, args.exclude)
         elif args.command == "refresh":
             result = plan_refresh(args.run, args.ref)
+        elif args.command == "diff-specs":
+            result = compare_specs(args.run, args.base_ref)
         elif args.command == "decide":
             result = record_decision(args.run, read_host_payload(args.file))
         elif args.command == "decisions":

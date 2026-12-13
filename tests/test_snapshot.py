@@ -153,6 +153,31 @@ class SnapshotTests(unittest.TestCase):
         self.assertTrue((candidate / "docs/domain/domain-map.md").is_file())
         self.assertTrue((candidate / "docs/architecture/overview.md").is_file())
         self.assertEqual(json.loads((candidate / "report.json").read_text())["status"], "partial")
+        source_commit = self.git("rev-parse", "HEAD").decode().strip()
+        spec_path = spec.relative_to(candidate)
+        existing = self.source / spec_path
+        existing.parent.mkdir(parents=True)
+        existing.write_text("# Existing conflicting spec\n", encoding="utf-8")
+        obsolete = self.source / "openspec/specs/legacy/spec.md"
+        obsolete.parent.mkdir()
+        obsolete.write_text("# Legacy spec\n", encoding="utf-8")
+        self.git("add", "openspec")
+        self.git("-c", "user.name=BSA", "-c", "user.email=bsa@example.invalid",
+                 "commit", "-qm", "Existing OpenSpec baseline")
+        before = {path: path.read_bytes() for path in (existing, obsolete, spec)}
+        with patch("builtins.print") as output:
+            self.assertEqual(main(["diff-specs", "--run", str(self.out), "--base-ref", "HEAD"]), 0)
+        changes = json.loads(output.call_args.args[0])["changes"]
+        by_path = {change["path"]: change for change in changes}
+        self.assertEqual(by_path[spec_path.as_posix()]["status"], "conflict")
+        self.assertIn("-# Existing conflicting spec", by_path[spec_path.as_posix()]["diff"])
+        legacy = by_path["openspec/specs/legacy/spec.md"]
+        self.assertEqual(legacy["status"], "missing-from-candidate")
+        self.assertIn("+++ /dev/null", legacy["diff"])
+        with patch("builtins.print") as output:
+            self.assertEqual(main(["diff-specs", "--run", str(self.out), "--base-ref", source_commit]), 0)
+        self.assertEqual(json.loads(output.call_args.args[0])["changes"][0]["status"], "added")
+        self.assertEqual(before, {path: path.read_bytes() for path in before})
         with self.assertRaises(ArtifactError):
             publish(self.out, os.environ["BSA_OPENSPEC"])
         self.assertEqual((self.source / "file.py").read_text(), "answer = 42\n")

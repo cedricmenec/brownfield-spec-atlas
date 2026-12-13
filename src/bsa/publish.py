@@ -34,16 +34,25 @@ def _validate_openspec(root, executable):
         raise ArtifactError("Generated candidate did not pass strict OpenSpec validation") from error
 
 
+def reviewed_audit(target, source, manifest):
+    extracted = _load(target, "extraction.json")
+    saved = _load(target, "audit.json")
+    audited = audit_requirements(source, manifest, extracted, saved["decisions"])
+    if audited != saved:
+        raise ArtifactError("Audit differs from the current extraction or source")
+    return extracted, audited
+
+
+def candidate_document(spec):
+    return spec.replace("- Evidence: ", "- [Evidence index](../../../docs/discovery/evidence-index.md): ")
+
+
 def publish(run, openspec):
     target, source, manifest = read_run(run)
     destination = target / "candidate"
     if destination.exists() or is_redirected(destination):
         raise ArtifactError("Candidate destination already exists")
-    extracted = _load(target, "extraction.json")
-    saved_audit = _load(target, "audit.json")
-    audited = audit_requirements(source, manifest, extracted, saved_audit["decisions"])
-    if audited != saved_audit:
-        raise ArtifactError("Audit differs from the current extraction or source")
+    extracted, audited = reviewed_audit(target, source, manifest)
     bundle = audited["bundle"]
     documents = render_candidates(bundle)
     if not documents:
@@ -54,7 +63,7 @@ def publish(run, openspec):
     inventory = _load(target, "inventory.json")
     ledger = _load(target, "scope-ledger.json")
     metadata = [architecture, domain, inventory, ledger]
-    for item in [*metadata, saved_audit, extracted]:
+    for item in [*metadata, audited, extracted]:
         require_screened(item)
     if any(item["source_commit"] != manifest["source_commit"] for item in metadata):
         raise ArtifactError("Publication artifacts identify different snapshots")
@@ -70,9 +79,7 @@ def publish(run, openspec):
         for capability, spec in documents.items():
             path = root / "openspec" / "specs" / capability / "spec.md"
             path.parent.mkdir(parents=True)
-            index_link = "../../../docs/discovery/evidence-index.md"
-            spec = spec.replace("- Evidence: ", f"- [Evidence index]({index_link}): ")
-            path.write_text(spec, encoding="utf-8")
+            path.write_text(candidate_document(spec), encoding="utf-8")
         _markdown(root, "docs/discovery/evidence-index.md", "Evidence index", [
             f"- `{identifier}` · {inline(item['path'])} · lines "
             f"{item['start_line']}–{item['end_line']} · `{item['commit']}`"
