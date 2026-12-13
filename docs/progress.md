@@ -185,3 +185,7 @@ Audited the tracked Python modules, runners and tests for OS-specific imports, o
 - BSA-101 completed on `6b84444`. Ruff, 48 unittest tests and 22 strict OpenSpec changes passed. The CLI test changed a synthetic symbol and confirmed invalidation through evidence, claims and requirements with the previous run and a human decision byte-identical. Next is BSA-102.
 
 - BSA-102 completed on `d2fd14b`. Ruff passed; 49 tests with pinned OpenSpec 2.4.0; 23 strict OpenSpec changes. Follow-up input-shape guard passed 12 offline snapshot tests. Next is BSA-104.
+
+### BSA-103
+
+- Blocked. ADR-007 and the task require explicit authorization for dynamic execution of a synthetic analyzed fixture in an isolated sandbox. No fixture execution was attempted. The default CLI remains static. BSA-104 is independent.

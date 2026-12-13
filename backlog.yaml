@@ -568,8 +568,10 @@
         "ADR07",
         "NFR01"
       ],
-      "status": "todo",
-      "evidence": [],
+      "status": "blocked",
+      "evidence": [
+        "Dynamic execution of the analyzed synthetic fixture requires explicit approval for an isolated sandbox. Static behavior remains the default. No dynamic trial performed."
+      ],
       "commit": null,
       "notes": "Only on synthetic fixtures in an explicitly authorized sandbox, never on an arbitrary analyzed repo. Otherwise record blocked, not done."
     },
