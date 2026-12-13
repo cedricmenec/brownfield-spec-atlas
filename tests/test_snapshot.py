@@ -240,3 +240,16 @@ class SnapshotTests(unittest.TestCase):
                 submit(self.out, task["id"], {})
         with self.assertRaisesRegex(BudgetExhausted, "Task retry limit"):
             submit(self.out, task["id"], {})
+
+    def test_snapshot_disables_git_transports_even_if_inherited(self):
+        from bsa.snapshot import git_read
+
+        with (
+            patch.dict(os.environ, {"GIT_ALLOW_PROTOCOL": "https:file"}),
+            patch("bsa.snapshot.subprocess.run") as command,
+        ):
+            command.return_value.stdout = b"demo"
+            self.assertEqual(git_read(self.source, "rev-parse", "HEAD"), b"demo")
+        settings = command.call_args.kwargs["env"]
+        self.assertEqual(settings["GIT_ALLOW_PROTOCOL"], "")
+        self.assertEqual(settings["GIT_NO_LAZY_FETCH"], "1")

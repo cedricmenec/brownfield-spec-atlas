@@ -50,6 +50,7 @@ def git_read(root, *args):
     settings = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
     settings.update(
         GIT_CONFIG_NOSYSTEM="1",
+        GIT_ALLOW_PROTOCOL="",
         GIT_CONFIG_GLOBAL=os.devnull,
         GIT_NO_REPLACE_OBJECTS="1",
         GIT_NO_LAZY_FETCH="1",
@@ -71,7 +72,9 @@ def snapshot(root, ref):
     metadata = nonsymlink_path(root / ".git")
     if not metadata.is_dir():
         raise SnapshotError("Expected an ordinary Git repository root with local metadata")
-    if (metadata / "commondir").exists() or (metadata / "objects" / "info" / "alternates").exists():
+    alternates = nonsymlink_path(metadata / "objects" / "info" / "alternates")
+    common = nonsymlink_path(metadata / "commondir")
+    if common.exists() or alternates.exists():
         raise SnapshotError("Shared Git object storage is unsupported")
     result = git_read(root, "rev-parse", "--show-toplevel")
     if Path(os.fsdecode(result.removesuffix(b"\n"))) != root:
