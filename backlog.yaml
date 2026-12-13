@@ -610,9 +610,11 @@
         "NFR03",
         "FR12"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null,
+      "status": "done",
+      "evidence": [
+        "ADR-008 documents no-build with a clean-install offline replay, three recorded real benchmark campaigns, normalized fake-host exchange and quota tests in the 50-test suite; 25 strict OpenSpec changes passed."
+      ],
+      "commit": "aa0c98b",
       "notes": "An adapter is optional if a measured need exists; document no-build decision with tests of the existing host workflow if sufficient."
     },
     {
