@@ -66,3 +66,20 @@ Les candidats courants restent limités aux correspondances golden. Cette derni�
 ```
 
 Le code 0 confirme le gate ADR-005 dans `offline-report.json`. Le code 3 indique un seuil ou un contrôle manqué. Le code 2 indique un blocage de dossier, de preuve ou de protocole. Les scores et codes de sortie du lanceur historique restent disponibles pour comparer les campagnes.
+
+## Validation finale ADR-005
+
+L’archive Windows fournie par l’utilisateur (SHA-256 `2fa06f2eecb7e235f48cd90a6090e72290b3049de91b1d42fd8b98a04fe5bbca`) a été vérifiée le 13 décembre 2026. La validation a repris les six extractions et les six revues à partir de leurs reçus. Une relecture statique indépendante des appels Luna a confirmé les deux branches 409 de B dans chacune des deux répétitions. Le refus d’annulation précède les mutations, et le repli du webhook ne modifie pas l’état. Ces branches sont distinctes des correspondances golden de chaque essai. Les deux répétitions sont comptées séparément.
+
+| Mesure | Résultat |
+| --- | ---: |
+| Précision sémantique adjudiquée | 36 / 36 · 100 % |
+| Rappel golden | 32 / 32 · 100 % |
+| Précision golden historique | 32 / 36 · 88,89 % |
+| Précision exploratoire historique, extras soutenus par Luna | 33 / 36 · 91,67 % |
+| OpenSpec final | 6 / 6 |
+| Couverture des statuts et intégrité des sources | 100 % |
+| Coût de la réévaluation d’origine | 0,002253 USD estimés pour six revues |
+| Nouveaux appels pour la validation finale | 0 |
+
+La [décision d’adjudication](../../benchmarks/adjudications/bsa-020-luna-dual.json) est liée à l’empreinte du paquet `7ffcb9066485e0f29801d9d80e8900227901bc7098a64c1934eeb360bb2b87ad`. Exécuter `scripts.adjudicate_evaluation --finalize` avec l’archive locale et ce fichier pour reproduire le résultat. La commande a retourné 0 avec OpenSpec 2.4.0. Les prédictions, verdicts historiques et golden sont inchangés. Ce résultat porte uniquement sur le corpus courant.

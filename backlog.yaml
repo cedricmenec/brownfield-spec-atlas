@@ -458,15 +458,16 @@
         "NFR06",
         "G5"
       ],
-      "status": "blocked",
+      "status": "done",
       "evidence": [
         "docs/benchmarks/bsa-020-evaluation.md and benchmarks/replay-results.json: 9 prepared replays passed OpenSpec and preserved source; lexical baseline and raw measures recorded.",
         "Independent ChatGPT-authenticated Codex CLI trial stopped at app-server initialization with read-only filesystem. Auto-review rejected escalation over possible external API costs without explicit authorization.",
         "2026-12-12: Codex startup probe succeeds via approved wrapper; OpenAI API CONNECT returns 403 in both sandbox and wrapper, no API binding. Local blind runner with two repeats, independent review and offline acceptance tests delivered.",
         "User-reported independent Windows reference: 26/31 precision (83.87%, below 90%) and 26/32 recall (81.25%), OpenSpec 6/6, 13 calls at USD 0.004938 estimated. Historical gate failed; see docs/benchmarks/bsa-020-reference-windows.md.",
-        "ADR-005 approved on 2026-12-13. Luna/Luna reported 32/36 golden and 32/32 recall, with one extra supported by the model. Blocked pending review of the real frozen run and independently adjudicated OpenSpec finalization."
+        "ADR-005 approved on 2026-12-13. Luna/Luna reported 32/36 golden and 32/32 recall, with one extra supported by the model. Blocked pending review of the real frozen run and independently adjudicated OpenSpec finalization.",
+        "Official ADR-005 finalization on supplied frozen archive returned exit 0: 36/36 semantic precision, 32/32 golden recall, OpenSpec 6/6, complete inventory coverage and intact source. Four independently confirmed predictions across two repeated B branches. See docs/benchmarks/bsa-020-three-campaigns.md and benchmarks/adjudications/bsa-020-luna-dual.json."
       ],
-      "commit": "b95193b"
+      "commit": "efb7ade"
     },
     {
       "id": "BSA-021",
