@@ -1,0 +1,58 @@
+{
+  "packet_sha256": "7ffcb9066485e0f29801d9d80e8900227901bc7098a64c1934eeb360bb2b87ad",
+  "reviewer": "Codex — independent offline source review, separate from the recorded model calls",
+  "decisions": [
+    {
+      "trial": "1-b",
+      "prediction": 4,
+      "verdict": "supported-extra",
+      "reason": "The owner check precedes the state guard. For an owner and a non-placed order, orders.py lines 13–14 return 409 before either mutation at lines 15–16. This is distinct from non-owner 403, placed-order cancellation, and stock validation. The stale repeated-cancel assertion conflicts with this branch.",
+      "checks": {
+        "condition": true,
+        "effect": true,
+        "evidence": true,
+        "distinct": true
+      },
+      "behavior_id": "cancel-owner-nonplaced-409"
+    },
+    {
+      "trial": "1-b",
+      "prediction": 7,
+      "verdict": "supported-extra",
+      "reason": "The state mutation is inside the conjunction at orders.py lines 21–23. When the conjunction is false, execution reaches line 24, returning 409 without mutating state. This is distinct from successful refund and both other 409 branches.",
+      "checks": {
+        "condition": true,
+        "effect": true,
+        "evidence": true,
+        "distinct": true
+      },
+      "behavior_id": "refund-webhook-fallback-409"
+    },
+    {
+      "trial": "2-b",
+      "prediction": 4,
+      "verdict": "supported-extra",
+      "reason": "The owner check precedes the state guard. For an owner and a non-placed order, orders.py lines 13–14 return 409 before either mutation at lines 15–16. This is distinct from non-owner 403, placed-order cancellation, and stock validation. The stale repeated-cancel assertion conflicts with this branch.",
+      "checks": {
+        "condition": true,
+        "effect": true,
+        "evidence": true,
+        "distinct": true
+      },
+      "behavior_id": "cancel-owner-nonplaced-409"
+    },
+    {
+      "trial": "2-b",
+      "prediction": 7,
+      "verdict": "supported-extra",
+      "reason": "The state mutation is inside the conjunction at orders.py lines 21–23. When the conjunction is false, execution reaches line 24, returning 409 without mutating state. This is distinct from successful refund and both other 409 branches.",
+      "checks": {
+        "condition": true,
+        "effect": true,
+        "evidence": true,
+        "distinct": true
+      },
+      "behavior_id": "refund-webhook-fallback-409"
+    }
+  ]
+}

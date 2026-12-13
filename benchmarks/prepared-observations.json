@@ -1,0 +1,145 @@
+{
+  "a": [
+    "invitations.ts",
+    [
+      [
+        "Hide invitations when disabled",
+        "flag off",
+        "return 404",
+        "alternate",
+        11,
+        11
+      ],
+      [
+        "Restrict invitations to admins",
+        "non-admin",
+        "return 403",
+        "error",
+        12,
+        12
+      ],
+      [
+        "Require active tenant",
+        "inactive tenant",
+        "return 403",
+        "invariant",
+        14,
+        14
+      ],
+      [
+        "Reject repeated addresses",
+        "duplicate email",
+        "return 409",
+        "error",
+        15,
+        15
+      ],
+      [
+        "Enforce pending quota",
+        "quota reached",
+        "return 429",
+        "invariant",
+        16,
+        16
+      ],
+      [
+        "Create one invitation",
+        "valid invitation",
+        "return 201",
+        "nominal",
+        17,
+        18
+      ]
+    ]
+  ],
+  "b": [
+    "orders.py",
+    [
+      [
+        "Require authentication",
+        "unauthenticated",
+        "return 401",
+        "error",
+        2,
+        3
+      ],
+      [
+        "Require positive in-stock quantity",
+        "invalid quantity or insufficient stock",
+        "return 409",
+        "invariant",
+        4,
+        5
+      ],
+      [
+        "Decrement available stock",
+        "valid order",
+        "return 201",
+        "nominal",
+        6,
+        7
+      ],
+      [
+        "Restrict cancellation to owner",
+        "non-owner",
+        "return 403",
+        "error",
+        11,
+        12
+      ],
+      [
+        "Restore stock on first cancellation",
+        "cancel placed order",
+        "return 204",
+        "nominal",
+        15,
+        17
+      ],
+      [
+        "Apply refunds to cancelled orders",
+        "refund succeeded for cancelled order",
+        "return 204",
+        "alternate",
+        21,
+        23
+      ]
+    ]
+  ],
+  "holdout": [
+    "reservations.py",
+    [
+      [
+        "Keep reservations closed until opening",
+        "before opening",
+        "return 425",
+        "alternate",
+        2,
+        3
+      ],
+      [
+        "Reject empty groups",
+        "invalid group size",
+        "return 400",
+        "error",
+        4,
+        5
+      ],
+      [
+        "Reject capacity overflow",
+        "exceeds remaining capacity",
+        "return 409",
+        "invariant",
+        6,
+        7
+      ],
+      [
+        "Reserve available capacity",
+        "capacity available",
+        "return 201",
+        "nominal",
+        8,
+        8
+      ]
+    ]
+  ]
+}

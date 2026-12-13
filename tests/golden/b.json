@@ -1,0 +1,94 @@
+{
+  "requirements": [
+    {
+      "id": "F-B-01",
+      "scenario": "unauthenticated",
+      "http_status": 401,
+      "evidence": {
+        "path": "orders.py",
+        "lines": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "id": "F-B-02",
+      "scenario": "invalid quantity or insufficient stock",
+      "http_status": 409,
+      "evidence": {
+        "path": "orders.py",
+        "lines": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F-B-03",
+      "scenario": "valid order",
+      "http_status": 201,
+      "evidence": {
+        "path": "orders.py",
+        "lines": [
+          6,
+          7
+        ]
+      }
+    },
+    {
+      "id": "F-B-04",
+      "scenario": "non-owner",
+      "http_status": 403,
+      "evidence": {
+        "path": "orders.py",
+        "lines": [
+          11,
+          12
+        ]
+      }
+    },
+    {
+      "id": "F-B-05",
+      "scenario": "cancel placed order",
+      "http_status": 204,
+      "evidence": {
+        "path": "orders.py",
+        "lines": [
+          15,
+          17
+        ]
+      }
+    },
+    {
+      "id": "F-B-06",
+      "scenario": "refund succeeded for cancelled order",
+      "http_status": 204,
+      "evidence": {
+        "path": "orders.py",
+        "lines": [
+          21,
+          23
+        ]
+      }
+    }
+  ],
+  "negative_cases": [
+    {
+      "id": "N-B-01",
+      "status": "contradicted",
+      "path": "contradictory_contract.py",
+      "lines": [
+        6,
+        8
+      ],
+      "contrary": {
+        "path": "orders.py",
+        "lines": [
+          13,
+          14
+        ]
+      }
+    }
+  ]
+}

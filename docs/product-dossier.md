@@ -61,7 +61,7 @@ Cibles d'acceptation initiales (hypothèses produit à recalibrer sur benchmark,
 
 - 100 % des exigences exportées en candidate comportent au moins une preuve résoluble au commit source et passent les contrôles de format.
 - 100 % des zones du périmètre inventorié ont un statut explicite : analysée, partielle, ignorée ou échouée.
-- Au moins 90 % de précision et 80 % de rappel sur les exigences étiquetées d'un corpus golden, évaluées indépendamment de l'agent générateur.
+- Au moins 90 % de précision sémantique et 80 % de rappel golden, évalués indépendamment de l’agent générateur. La précision golden reste un indicateur historique selon l’ADR-005.
 - Aucune modification du dépôt analysé ; aucun secret injecté dans un prompt ou un artefact dans les tests de sécurité prévus.
 - Reprise après interruption sans réexécuter les tâches déjà validées à entrée identique.
 - Objectif économique exploratoire : moins de 5 USD de dépenses LLM par run sur une fixture de 10 kLOC éligibles, avec arrêt anticipé au plafond. Mesurer aussi les coûts humains, le coût des échecs et les limites des abonnements. Ne pas promettre ce seuil avant expérimentation.
@@ -404,7 +404,7 @@ Les fixtures sont développées indépendamment du mineur ; golden requirements,
 | OpenSpec | validation CLI réelle, version épinglée, exigences et scénarios ; régression de format |
 | Revue qualité | audit indépendant sur échantillon, règles critiques et contradictions, limites déclarées |
 
-Précision = exigences correctes appuyées par preuves / exigences candidates émises ; rappel = exigences golden retrouvées / total golden. Dédupliquer par comportement, utiliser une grille d'équivalence et arbitrage humain pour ambiguïtés. Couverture d'inventaire = unités avec statut / unités éligibles ; couverture analysée = unités effectivement analysées / unités éligibles. Ne pas confondre couverture de lecture avec rappel fonctionnel. Mesurer aussi taux de preuves résolubles, faux positifs de sécurité, taux de conflits capturés, coût par exigence acceptée, temps et appels. Si aucun résultat n'est émis, précision non définie, pas 100 %.
+Précision sémantique = (correspondances golden + comportements supplémentaires distincts adjudiqués avec preuve) / prédictions figées. Précision golden = correspondances golden / prédictions figées. Rappel golden = scénarios golden retrouvés / total golden. Dédupliquer par comportement, utiliser une grille d'équivalence et arbitrage humain pour ambiguïtés. Couverture d'inventaire = unités avec statut / unités éligibles ; couverture analysée = unités effectivement analysées / unités éligibles. Ne pas confondre couverture de lecture avec rappel fonctionnel. Mesurer aussi taux de preuves résolubles, faux positifs de sécurité, taux de conflits capturés, coût par exigence acceptée, temps et appels. Si aucun résultat n'est émis, précision non définie, pas 100 %.
 
 Definition of Done MVP : toutes les tâches P0 clôturées avec tests et preuves de validation ; deux fixtures analysées ; source intacte ; seuils rapportés ; aucune référence invalidée dans les candidates ; contradictions et omissions signalées ; documentation d'installation et démonstration reproductibles ; limitations honnêtes. Si une cible qualité/coût n'est pas atteinte, livrer expérimentation et rapport mais ne pas déclarer la release acceptée.
 

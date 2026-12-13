@@ -1,0 +1,144 @@
+{
+  "workload": "synthetic-generated-prepared-observations-and-decisions",
+  "python": "3.12.14",
+  "system": "Linux",
+  "git": "git version 2.56.1",
+  "opportunity_cost_measured": false,
+  "discoverability_measured": false,
+  "reports": [
+    {
+      "trials": [
+        {
+          "files": 42,
+          "source_bytes": 1188,
+          "requirements": 8,
+          "artifact_bytes": 90416,
+          "seconds": {
+            "initialize": 0.010935149999568239,
+            "inventory": 0.11745538099967234,
+            "architecture": 0.13803814200036868,
+            "domain": 0.006220588000360294,
+            "extract-prepared": 0.030622973999925307,
+            "audit-prepared": 0.046900686000299174,
+            "artifact-write": 0.025362033999954292,
+            "publish-openspec": 0.5656425060005859,
+            "reopen-and-diff": 0.08421079900017503
+          },
+          "total_seconds": 1.0253882600009092,
+          "external_api_calls": 0,
+          "external_api_usd_per_requirement": 0
+        },
+        {
+          "files": 42,
+          "source_bytes": 1188,
+          "requirements": 8,
+          "artifact_bytes": 90415,
+          "seconds": {
+            "initialize": 0.005019244999857619,
+            "inventory": 0.09708704599961493,
+            "architecture": 0.11460006899960717,
+            "domain": 0.005252197000118031,
+            "extract-prepared": 0.02423722200001066,
+            "audit-prepared": 0.04459439600032056,
+            "artifact-write": 0.01271264900060487,
+            "publish-openspec": 0.6344062130001475,
+            "reopen-and-diff": 0.06224964200009708
+          },
+          "total_seconds": 1.0001586790003785,
+          "external_api_calls": 0,
+          "external_api_usd_per_requirement": 0
+        },
+        {
+          "files": 42,
+          "source_bytes": 1188,
+          "requirements": 8,
+          "artifact_bytes": 90416,
+          "seconds": {
+            "initialize": 0.007342008999330574,
+            "inventory": 0.08627998499923706,
+            "architecture": 0.10131724999973812,
+            "domain": 0.004209060999528447,
+            "extract-prepared": 0.026550735999990138,
+            "audit-prepared": 0.057832763999613235,
+            "artifact-write": 0.013157854999917618,
+            "publish-openspec": 0.4931937339997603,
+            "reopen-and-diff": 0.05441591100043297
+          },
+          "total_seconds": 0.8442993049975485,
+          "external_api_calls": 0,
+          "external_api_usd_per_requirement": 0
+        }
+      ],
+      "median_seconds": 1.0001586790003785,
+      "median_ms_per_file": 23.813301880961394,
+      "median_ms_per_requirement": 125.01983487504731
+    },
+    {
+      "trials": [
+        {
+          "files": 420,
+          "source_bytes": 11880,
+          "requirements": 80,
+          "artifact_bytes": 863952,
+          "seconds": {
+            "initialize": 0.008760066999457194,
+            "inventory": 0.8715345810005601,
+            "architecture": 1.0397334159997627,
+            "domain": 0.0074747050002770266,
+            "extract-prepared": 0.21561908700005006,
+            "audit-prepared": 0.4089044890006335,
+            "artifact-write": 0.031160188000285416,
+            "publish-openspec": 1.1064287680001144,
+            "reopen-and-diff": 0.5231344760004504
+          },
+          "total_seconds": 4.212749777001591,
+          "external_api_calls": 0,
+          "external_api_usd_per_requirement": 0
+        },
+        {
+          "files": 420,
+          "source_bytes": 11880,
+          "requirements": 80,
+          "artifact_bytes": 863952,
+          "seconds": {
+            "initialize": 0.004686258000219823,
+            "inventory": 0.7767494250001619,
+            "architecture": 0.832198660999893,
+            "domain": 0.007153432999984943,
+            "extract-prepared": 0.1876178609991257,
+            "audit-prepared": 0.33726559200022166,
+            "artifact-write": 0.025969600999815157,
+            "publish-openspec": 0.9777136539996718,
+            "reopen-and-diff": 0.4116659820001587
+          },
+          "total_seconds": 3.5610204669992527,
+          "external_api_calls": 0,
+          "external_api_usd_per_requirement": 0
+        },
+        {
+          "files": 420,
+          "source_bytes": 11880,
+          "requirements": 80,
+          "artifact_bytes": 863952,
+          "seconds": {
+            "initialize": 0.006287923999479972,
+            "inventory": 0.8346470690003116,
+            "architecture": 0.8974599680004758,
+            "domain": 0.00834318999932293,
+            "extract-prepared": 0.1878007040004377,
+            "audit-prepared": 0.4080931469998177,
+            "artifact-write": 0.02923197399923083,
+            "publish-openspec": 1.083198022999568,
+            "reopen-and-diff": 0.4730448410000463
+          },
+          "total_seconds": 3.9281068399986907,
+          "external_api_calls": 0,
+          "external_api_usd_per_requirement": 0
+        }
+      ],
+      "median_seconds": 3.9281068399986907,
+      "median_ms_per_file": 9.352635333330216,
+      "median_ms_per_requirement": 49.101335499983634
+    }
+  ]
+}
