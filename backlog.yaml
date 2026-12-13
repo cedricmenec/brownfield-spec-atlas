@@ -547,9 +547,11 @@
       "requirements": [
         "FR14"
       ],
-      "status": "todo",
-      "evidence": [],
-      "commit": null
+      "status": "done",
+      "evidence": [
+        "Ruff passed; 49 tests with pinned OpenSpec 2.4.0; 23 strict OpenSpec changes. Follow-up input-shape guard passed 12 offline snapshot tests."
+      ],
+      "commit": "d2fd14b"
     },
     {
       "id": "BSA-103",

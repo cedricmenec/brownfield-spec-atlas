@@ -183,3 +183,5 @@ Audited the tracked Python modules, runners and tests for OS-specific imports, o
 - BSA-022 completed on `80f4646`. The built wheel includes the packaged artifact schema. Installation into a fresh environment, CLI help and 47 unit/integration tests against that wheel passed. OpenSpec strict checked 21 product changes. Added the [release manifest](release-candidate.md), updated FR01–12 and NFR coverage, and created a local `v0.1.0-rc.1` tag without publishing. P0 22/22. Next is BSA-101.
 
 - BSA-101 completed on `6b84444`. Ruff, 48 unittest tests and 22 strict OpenSpec changes passed. The CLI test changed a synthetic symbol and confirmed invalidation through evidence, claims and requirements with the previous run and a human decision byte-identical. Next is BSA-102.
+
+- BSA-102 completed on `d2fd14b`. Ruff passed; 49 tests with pinned OpenSpec 2.4.0; 23 strict OpenSpec changes. Follow-up input-shape guard passed 12 offline snapshot tests. Next is BSA-104.
