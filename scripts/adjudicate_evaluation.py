@@ -142,13 +142,44 @@ def verify_campaign(run, work):
     return packet, inputs, summary
 
 
+def final_gate(summary, inputs, accepted, validation):
+    """Apply ADR-005 to independently adjudicated results, without rewriting the run."""
+    metrics = summary["aggregate"]
+    confirmed = sum(map(len, accepted.values()))
+    total = metrics["emitted"]
+    golden = metrics["golden"]
+    matched = metrics["matched"]
+    conditions = {
+        "semantic_precision_at_least_90_percent": total > 0 and 100 * (matched + confirmed) >= 90 * total,
+        "golden_recall_at_least_80_percent": golden > 0 and 100 * matched >= 80 * golden,
+        "openspec": set(validation) == set(inputs) and all(validation.values()),
+        "coverage": all(
+            trial["tracked"] == inventory["tracked"] == len(ledger["units"]) == trial["with_status"]
+            and trial["eligible"] == inventory["eligible"]
+            for _, _, inventory, ledger, _, _, trial in inputs.values()
+        ),
+        "source_integrity": all(payload[-1]["source_intact"] is True for payload in inputs.values()),
+    }
+    return {
+        "adjudicated_extra_count": confirmed,
+        "semantic_precision": bench.ratio(matched + confirmed, total),
+        "golden_recall": bench.ratio(matched, golden),
+        "golden_precision": bench.ratio(matched, total),
+        "checks": conditions,
+        "passed": all(conditions.values()),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True, help="new directory for offline artifacts")
     parser.add_argument("--decisions", type=Path, help="independent human adjudication JSON")
     parser.add_argument("--openspec", help="validate separate OpenSpec previews")
+    parser.add_argument("--finalize", action="store_true", help="apply the approved ADR-005 gate")
     args = parser.parse_args()
+    if args.finalize and (args.decisions is None or not args.openspec):
+        parser.error("--finalize requires --decisions and --openspec")
     try:
         run, out = nonsymlink_path(args.run), nonsymlink_path(args.out)
         ensure_disjoint(run, out)
@@ -163,21 +194,27 @@ def main():
             if args.openspec:
                 validation = {}
                 for name, payload in inputs.items():
+                    before = bench.source_fingerprint(payload[1].source)
                     extra = accepted[name] if accepted is not None else []
                     validation[name] = bench.publish_matches(
                         *payload, args.openspec, adjudicated_extras=extra,
                     )
+                    if bench.source_fingerprint(payload[1].source) != before:
+                        raise ValueError(f"{name}: source changed while validating OpenSpec")
             result = {
-                "policy": "proposal-awaiting-approval", "historical": summary,
+                "policy": "ADR-005", "historical": summary,
                 "packet_sha256": bench.json_digest(packet),
                 "openspec_validation": validation, "independently_supported_extras": accepted,
             }
             if accepted is not None:
                 metrics = summary["aggregate"]
                 count = sum(map(len, accepted.values()))
-                result["proposed_semantic_precision"] = bench.ratio(
+                result["adjudicated_semantic_precision"] = bench.ratio(
                     metrics["matched"] + count, metrics["emitted"],
                 )
+            if args.finalize:
+                result["final_gate"] = final_gate(summary, inputs, accepted, validation)
+                result["adjudication_sha256"] = bench.json_digest(decisions)
             out.mkdir(mode=0o700)
             bench.write_json(out / "review-packet.json", packet, overwrite=False)
             bench.write_json(out / "offline-report.json", result, overwrite=False)
@@ -186,9 +223,10 @@ def main():
                     if valid:
                         shutil.copytree(inputs[name][0] / "run" / "candidate", out / f"{name}-preview")
         print(json.dumps(result, indent=2))
+        return 3 if args.finalize and not result["final_gate"]["passed"] else 0
     except (OSError, ValueError, KeyError, TypeError, bench.EvaluationError) as error:
         parser.exit(2, f"{error}\n")
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

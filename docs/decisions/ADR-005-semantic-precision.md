@@ -1,16 +1,16 @@
 # ADR-005 · Distinguer précision golden et précision sémantique
 
-**Statut proposé, en attente d’approbation.** Ce document ne change aucun seuil ni comportement du gate officiel, et ne clôture pas BSA-020.
+**Statut accepté le 13 décembre 2026.** La validation finale applique la décision aux résultats adjudiqués. BSA-020 reste ouverte tant que les preuves de validation ne sont pas disponibles.
 
 ## Contexte
 
 La campagne Luna/Luna retrouve les 32 scénarios du golden sur deux répétitions et produit 36 prédictions. La précision golden est de 88,89 %. L’évaluateur soutient également un comportement hors golden, ce qui porte la métrique exploratoire à 91,67 %. Le verdict automatique et la résolution de l’ancre laissent encore à vérifier la condition, les effets et l’unicité sémantique. Les campagnes ont conservé les prédictions de la deuxième campagne pour isoler l’évaluateur lors de la troisième.
 
-## Décision proposée
+## Décision
 
 Adopter Luna pour les deux rôles comme configuration de référence des prochaines validations. Conserver les rapports, modèles et résultats de chaque campagne historique. Conserver les trois métriques à chaque run.
 
-| Indicateur | Numérateur | Dénominateur | Rôle proposé |
+| Indicateur | Numérateur | Dénominateur | Rôle |
 | --- | --- | --- | --- |
 | Précision golden | Prédictions correspondant à un scénario golden | Toutes les prédictions figées | Suivi historique et comparabilité |
 | Précision sémantique | Correspondances golden et comportements supplémentaires distincts, confirmés indépendamment avec preuve | Toutes les prédictions figées | Critère principal à 90 % |
@@ -28,4 +28,4 @@ Avant de généraliser la décision, utiliser un nouveau corpus synthétique sou
 
 ## Approbation
 
-Soumettre à l’utilisateur le changement de métrique et les seuils proposés. Une fois approuvé, apporter le changement dans un commit séparé. Exécuter la validation finale reproductible et consigner ses résultats avant toute décision de clôture.
+L’utilisateur a approuvé la décision le 13 décembre 2026. Luna/Luna devient la configuration par défaut des nouvelles campagnes. Les reprises conservent leur configuration d’origine. La validation finale officielle utilise le mode hors ligne `--finalize` avec des décisions indépendantes et OpenSpec. Exécuter cette validation sur les preuves réelles avant toute décision de clôture.

@@ -10,7 +10,7 @@ Les chiffres proviennent des résultats communiqués par l’utilisateur. Les do
 
 La première campagne a validé 26 correspondances sur 31 prédictions et 32 scénarios attendus. La deuxième a produit les 36 prédictions réutilisées par la troisième. La troisième valide 32 correspondances, avec un ajout soutenu par le modèle, trois prédictions non comptées, zéro erreur de correspondance des preuves, OpenSpec 6/6 et intégrité des sources 100 %. Elle n’a émis aucun appel d’extraction. Le code de sortie reste `3` pour les campagnes 1 et 3 sous les critères officiels actuels.
 
-La comparaison 2 → 3 isole l’évaluateur à prédictions fixes. La troisième retrouve tous les scénarios. Le détail des décisions de B doit être relu pour quantifier les erreurs de l’évaluateur précédent et identifier celles qui relèvent d’un désaccord sémantique, d’une erreur de protocole ou d’une preuve insuffisante. La [proposition méthodologique](../decisions/ADR-005-semantic-precision.md) reste en attente d’approbation.
+La comparaison 2 → 3 isole l’évaluateur à prédictions fixes. La troisième retrouve tous les scénarios. Le détail des décisions de B doit être relu pour quantifier les erreurs de l’évaluateur précédent et identifier celles qui relèvent d’un désaccord sémantique, d’une erreur de protocole ou d’une preuve insuffisante. L’[ADR méthodologique](../decisions/ADR-005-semantic-precision.md) a été approuvée le 13 décembre 2026. La validation finale indépendante reste à exécuter sur le run réel.
 
 ## Validation hors ligne sous PowerShell
 
@@ -59,4 +59,10 @@ Fournir exactement une décision pour chaque indice de `target_indices`. Les ver
 & $python -m scripts.adjudicate_evaluation --run $third --out 'runs\bsa-020-adjudication-verified' --decisions 'runs\bsa-020-adjudication-decisions.json' --openspec $openspec
 ```
 
-Les candidats courants restent limités aux correspondances golden. Cette dernière commande peut produire des prévisualisations OpenSpec séparées avec les ajouts confirmés. Elles traversent les contrôles existants d’audit et de validation OpenSpec. `offline-report.json` conserve les résultats historiques et indique séparément la précision sémantique proposée et les validations du prévisualiseur. Les candidats et rapports d’origine restent dans leurs dossiers. Une prévisualisation réussie ne valide pas le nouveau gate.
+Les candidats courants restent limités aux correspondances golden. Cette dernière commande peut produire des prévisualisations OpenSpec séparées avec les ajouts confirmés. Elles traversent les contrôles existants d’audit et de validation OpenSpec. `offline-report.json` conserve les résultats historiques et indique séparément la précision sémantique adjudiquée et les validations du prévisualiseur. Les candidats et rapports d’origine restent dans leurs dossiers. Une prévisualisation seule ne valide pas le gate. Pour appliquer l’ADR approuvée, utilisez un nouveau dossier et ajoutez `--finalize`.
+
+```powershell
+& $python -m scripts.adjudicate_evaluation --run $third --out 'runs\bsa-020-final' --decisions 'runs\bsa-020-adjudication-decisions.json' --openspec $openspec --finalize
+```
+
+Le code 0 confirme le gate ADR-005 dans `offline-report.json`. Le code 3 indique un seuil ou un contrôle manqué. Le code 2 indique un blocage de dossier, de preuve ou de protocole. Les scores et codes de sortie du lanceur historique restent disponibles pour comparer les campagnes.

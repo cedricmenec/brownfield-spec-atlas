@@ -99,3 +99,19 @@ class CampaignTests(unittest.TestCase):
             bench.write_json(context_path, context)
             with self.assertRaisesRegex(ValueError, "extract_instruction"):
                 compare_evaluations.compare(*paths)
+
+    def test_approved_defaults_preserve_models_on_historical_resume(self):
+        import argparse
+
+        args = argparse.Namespace(
+            resume=False, out=None, extractor_model=None, evaluator_model=None, max_cost_usd=None,
+        )
+        self.assertEqual(bench.cli_campaign(args).extractor.name, LUNA)
+        self.assertEqual(bench.cli_campaign(args).evaluator.name, LUNA)
+        args.resume = True
+        with tempfile.TemporaryDirectory() as work:
+            args.out = Path(work).resolve()
+            self.assertEqual(bench.cli_campaign(args), bench.DEFAULT_CAMPAIGN)
+            campaign = Campaign(MODELS[LUNA], MODELS[REFERENCE], 1_500_000)
+            bench.write_json(args.out / "campaign-config.json", bench.campaign_details(campaign))
+            self.assertEqual(bench.cli_campaign(args), campaign)

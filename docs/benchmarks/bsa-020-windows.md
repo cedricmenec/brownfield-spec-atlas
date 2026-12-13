@@ -38,7 +38,7 @@ $secret = Read-Host 'OpenAI API key' -AsSecureString
 $pointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
 try {
     $env:OPENAI_API_KEY = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($pointer)
-    & $python -m scripts.evaluate_blind --out $out --openspec $openspec
+    & $python -m scripts.evaluate_blind --out $out --openspec $openspec --extractor-model gpt-4o-mini-2024-07-18 --evaluator-model gpt-4o-mini-2024-07-18
     $result = $LASTEXITCODE
 } finally {
     Remove-Item Env:OPENAI_API_KEY -ErrorAction SilentlyContinue
@@ -53,7 +53,7 @@ Exit `0` means the measurement gate passed. Exit `3` means completed scores did 
 
 ## Reprendre un run interrompu
 
-Depuis le dépôt existant, dans PowerShell, mettez à jour la branche et réinstallez BSA dans le même environnement virtuel. Utilisez le répertoire du run existant, avec son `usage.json` et ses fichiers de prédictions et de revue. Gardez une copie locale de ce dossier avant la reprise. Le modèle épinglé est toujours `gpt-4o-mini-2024-07-18`.
+Depuis le dépôt existant, dans PowerShell, mettez à jour la branche et réinstallez BSA dans le même environnement virtuel. Utilisez le répertoire du run existant, avec son `usage.json` et ses fichiers de prédictions et de revue. Gardez une copie locale de ce dossier avant la reprise. La reprise restaure les modèles du dossier. Les anciens dossiers sans configuration enregistrée utilisent `gpt-4o-mini-2024-07-18` aux deux rôles.
 
 ```powershell
 $ErrorActionPreference = 'Stop'

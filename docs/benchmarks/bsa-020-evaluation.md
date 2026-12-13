@@ -45,7 +45,7 @@ printf '\n'
 export OPENAI_API_KEY
 mkdir -p runs
 python -m scripts.evaluate_blind --out runs/bsa-020-blind \
-  --openspec "$PWD/.venv/node_modules/.bin/openspec"
+  --openspec "$PWD/.venv/node_modules/.bin/openspec" --extractor-model gpt-4o-mini-2024-07-18 --evaluator-model gpt-4o-mini-2024-07-18
 result=$?
 unset OPENAI_API_KEY
 printf 'Evaluation exit code %s\n' "$result"
@@ -55,7 +55,7 @@ The runner makes at most 18 standard-tier requests: six extractions, six reviews
 
 All extraction requests are stateless and tool-free. They contain only screened Git source, line numbers and instructions. The runner freezes and hashes all six predictions before reading any golden file. Each reviewer request is separate and receives that fixture's source, frozen predictions and golden data for semantic adjudication. The deterministic scorer requires a valid reference, matching status and overlapping source range before counting a reviewed match. Unsupported outputs and outputs outside the gold stay in the published precision denominator; supported extras are also reported separately. Status coverage and lexical baseline proxies are reported per fixture. The measurement gate applies the product's 90% precision and 80% recall to pooled labeled scenarios and requires complete status coverage and successful OpenSpec publication checks for each trial. Review the per-fixture and holdout results and candidate safety separately before closing BSA-020.
 
-Use the [PowerShell checkpoint procedure](bsa-020-windows.md#reprendre-un-run-interrompu) for an interrupted run. Exit 0 means the scored measurement gate passed. Exit 3 means the run completed below the gate. Exit 2 means the run could not complete. The run output contains `report.json`, `usage.json`, frozen predictions and the independent review decisions. The local mock test exercises request separation and scoring only; it provides no measured model precision, recall or cost.
+Use the [PowerShell checkpoint procedure](bsa-020-windows.md#reprendre-un-run-interrompu) for an interrupted run. For a new campaign the default model is Luna for each role. To reproduce the reference explicitly pass `--extractor-model gpt-4o-mini-2024-07-18 --evaluator-model gpt-4o-mini-2024-07-18`. Exit 0 here means the historical golden measurement gate passed. Official BSA-020 acceptance now uses the independent offline finalization in ADR-005. Exit 3 means the run completed below the gate. Exit 2 means the run could not complete. The run output contains `report.json`, `usage.json`, frozen predictions and the independent review decisions. The local mock test exercises request separation and scoring only; it provides no measured model precision, recall or cost.
 
 For a native Windows run, follow the [PowerShell procedure](bsa-020-windows.md).
 

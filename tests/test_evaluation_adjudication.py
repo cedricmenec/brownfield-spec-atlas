@@ -81,3 +81,17 @@ class AdjudicationTests(unittest.TestCase):
             self.assertTrue(bench.publish_matches(*inputs, adjudicated_extras=[0]))
             spec = next((root / "run" / "candidate").glob("openspec/specs/*/spec.md"))
             self.assertIn("return 409", spec.read_text(encoding="utf-8"))
+
+    def test_approved_gate_requires_adjudicated_precision_and_all_validations(self):
+        summary = {"aggregate": {"matched": 32, "emitted": 36, "golden": 32}}
+        trial = {"tracked": 2, "with_status": 2, "eligible": 2, "source_intact": True}
+        inputs = {"1-b": (None, None, {"tracked": 2, "eligible": 2},
+                           {"units": [1, 2]}, None, None, trial)}
+        self.assertFalse(offline.final_gate(summary, inputs, {"1-b": []}, {"1-b": True})["passed"])
+        passed = offline.final_gate(summary, inputs, {"1-b": [2]}, {"1-b": True})
+        self.assertTrue(passed["passed"])
+        self.assertEqual(passed["semantic_precision"], 33 / 36)
+        self.assertEqual(passed["golden_precision"], 32 / 36)
+        self.assertFalse(offline.final_gate(summary, inputs, {"1-b": [2]}, {"1-b": False})["passed"])
+        trial["source_intact"] = False
+        self.assertFalse(offline.final_gate(summary, inputs, {"1-b": [2]}, {"1-b": True})["passed"])

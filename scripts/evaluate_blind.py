@@ -29,7 +29,7 @@ from bsa.publish import publish
 from bsa.security import require_screened
 from bsa.snapshot import ensure_disjoint, nonsymlink_path
 from scripts.demo import ROOT, fixture_snapshot
-from scripts.evaluation_models import MAX_BUDGET, MAX_OUTPUT, MODELS, REFERENCE, Campaign
+from scripts.evaluation_models import LUNA, MAX_BUDGET, MAX_OUTPUT, MODELS, REFERENCE, Campaign
 
 FIXTURES = ("a", "b", "holdout")
 REPEATS = 2
@@ -745,6 +745,8 @@ def evaluate(destination, client, openspec="openspec", campaign=DEFAULT_CAMPAIGN
     return {
         "model": campaign.extractor.name, "campaign": campaign.metadata(),
         "passed_measurement_gate": passed,
+        "measurement_gate_policy": "historical-golden-comparison",
+        "acceptance_policy": "ADR-005; finalize using the independent offline adjudicator",
         "aggregate": {
             "precision": precision, "recall": recall, "matched": matched,
             "emitted": emitted, "golden": golden, "extra": extra,
@@ -793,18 +795,36 @@ def compare_metrics(calls):
     }
 
 
+def cli_campaign(args):
+    stored = {}
+    if args.resume and args.out is not None:
+        config = nonsymlink_path(args.out / "campaign-config.json")
+        if config.exists():
+            stored = read_json(config)
+    fallback = REFERENCE if args.resume else LUNA
+    extractor = args.extractor_model or stored.get("extractor", {}).get("name", fallback)
+    evaluator = args.evaluator_model or stored.get("evaluator", {}).get("name", fallback)
+    budget = args.max_cost_usd or stored.get("budget_microusd", MAX_BUDGET)
+    if type(budget) is not int or not 0 < budget <= MAX_BUDGET:
+        raise EvaluationError("Invalid campaign budget")
+    return Campaign(MODELS[extractor], MODELS[evaluator], budget)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, help="evaluation directory")
     parser.add_argument("--resume", action="store_true", help="verify and reuse a prior checkpoint")
     parser.add_argument("--openspec", default="openspec")
     parser.add_argument("--reuse-extractions", type=Path, help="source campaign containing six frozen extractions")
-    parser.add_argument("--extractor-model", choices=MODELS, default=REFERENCE)
-    parser.add_argument("--evaluator-model", choices=MODELS, default=REFERENCE)
-    parser.add_argument("--max-cost-usd", type=parse_budget, default=MAX_BUDGET)
+    parser.add_argument("--extractor-model", choices=MODELS)
+    parser.add_argument("--evaluator-model", choices=MODELS)
+    parser.add_argument("--max-cost-usd", type=parse_budget)
     parser.add_argument("--plan", action="store_true", help="show the budget without API calls")
     args = parser.parse_args()
-    campaign = Campaign(MODELS[args.extractor_model], MODELS[args.evaluator_model], args.max_cost_usd)
+    try:
+        campaign = cli_campaign(args)
+    except (OSError, ValueError, KeyError, TypeError, EvaluationError) as error:
+        parser.error(f"Cannot load campaign configuration: {error}")
     review_only = args.reuse_extractions is not None
     details = campaign_details(campaign, review_only=review_only)
     if details["max_reserved_microusd"] > campaign.budget_microusd:
